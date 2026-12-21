@@ -164,7 +164,7 @@
     ganar() {
       this.at = null; this.st = 'victoria'; this.vt = 0; AUDIO.stopMusic(0.3); AUDIO.sfx('rugido');
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
-      setTimeout(() => { AUDIO.sfx('star'); this.text(this.tx.victoria || [{ q: 'Bowser', t: 'Em rendeixo!' }], () => this.toFragment()); }, 1600);
+      setTimeout(() => { AUDIO.jingle('bowser-victoria', 'star'); this.text(this.tx.victoria || [{ q: 'Bowser', t: 'Em rendeixo!' }], () => this.toFragment()); }, 1600);
     }
     toFragment() { E.go(new FragmentGet(this.i), { type: 'star', color: '#fff', dur: 0.8 }); }
 

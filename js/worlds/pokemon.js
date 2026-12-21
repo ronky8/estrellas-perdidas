@@ -159,7 +159,7 @@
         if (t > 1.4) this.ball = { k: 1, open: 0, drop: Math.min(1, (t - 1.4) / 0.35) };
         for (let s = 0; s < 3; s++) { const ts = 2.0 + s * 0.8; if (t > ts && this.shakeN === s) { this.shakeN++; AUDIO.sfx('shake'); } }
         if (t > 4.6 && !this.caught) {
-          this.caught = true; AUDIO.sfx('caught');
+          this.caught = true; AUDIO.jingle('pokemon-victoria', 'caught');
           SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
           this.text(this.tx.atrapado || ['Fet! MEOWTH capturat!'], () => this.dexStart());
         }

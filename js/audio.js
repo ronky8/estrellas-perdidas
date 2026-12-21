@@ -162,13 +162,65 @@
     }
   }
 
-  // ---------- Música en bucle (secuenciador con anticipación) ----------
-  // tracks: [{notes:"...", wave, vol, decay}], bpm
+  // ---------- Música grabada (CONFIG.musica) ----------
+  // Se descarga y decodifica al sonar por primera vez. Solo se guardan unas pocas
+  // decodificadas a la vez, porque cada canción ocupa bastante memoria en el móvil.
+  const fileBufs = new Map(), fileLoads = {};
+  const MAX_BUFS = 4;
+  function fileUrl(id) { return (CONFIG.musica || {})[id]; }
+  function getFile(id) {
+    if (fileBufs.has(id)) { const b = fileBufs.get(id); fileBufs.delete(id); fileBufs.set(id, b); return Promise.resolve(b); }
+    if (fileLoads[id]) return fileLoads[id];
+    fileLoads[id] = fetch(fileUrl(id))
+      .then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(ab => new Promise((ok, ko) => ac.decodeAudioData(ab, ok, ko)))
+      .then(b => {
+        fileBufs.set(id, b);
+        while (fileBufs.size > MAX_BUFS) fileBufs.delete(fileBufs.keys().next().value);
+        return b;
+      })
+      .catch(() => null)
+      .finally(() => { delete fileLoads[id]; });
+    return fileLoads[id];
+  }
+  function startFile(m, file, loop, onEnd) {
+    getFile(file).then(buf => {
+      if (music !== m) return;
+      if (!buf) { if (loop) startSynth(m); else onEnd && onEnd(); return; }
+      const s = ac.createBufferSource(); s.buffer = buf; s.loop = loop;
+      s.connect(m.g); s.start();
+      if (!loop) s.onended = () => { if (music === m) { music = null; onEnd && onEnd(); } };
+      m.src = s;
+    });
+  }
+
+  // ---------- Música en bucle ----------
+  // Si hay archivo en CONFIG.musica suena la grabación; si no, el sintetizador.
   function playMusic(id) {
     if (!ac) return;
     if (music && music.id === id) return;
     stopMusic();
-    const def = MUSIC[id]; if (!def) return;
+    const g = ac.createGain(); g.gain.value = 1; g.connect(musicGain);
+    const m = { id, g, timer: null, src: null };
+    music = m;
+    if (fileUrl(id)) startFile(m, id, true); else startSynth(m);
+  }
+  // Música corta que suena una vez (victorias). Corta la música que hubiera.
+  // Si no hay archivo, toca el efecto sintetizado `fallback` y deja la música como estaba.
+  function jingle(id, fallback, onEnd) {
+    if (!ac) return;
+    if (!fileUrl(id)) { if (typeof fallback === 'function') fallback(); else sfx(fallback); return; }
+    stopMusic(0.2);
+    const g = ac.createGain(); g.gain.value = 1; g.connect(musicGain);
+    const m = { id: 'jingle:' + id, g, timer: null, src: null };
+    music = m;
+    startFile(m, id, false, onEnd);
+  }
+  function hasMusic(id) { return !!fileUrl(id); }
+
+  // Secuenciador con anticipación. tracks: [{notes:"...", wave, vol, decay}], bpm
+  function startSynth(m) {
+    const def = MUSIC[m.id]; if (!def) return;
     const step = 60 / def.bpm / 2;
     const tracks = def.tracks.map(tr => {
       const ev = []; let t = 0;
@@ -179,8 +231,7 @@
       return { ...tr, ev, len: t };
     });
     const loopLen = Math.max(...tracks.map(t => t.len));
-    const g = ac.createGain(); g.gain.value = 1; g.connect(musicGain);
-    const m = { id, g, start: ac.currentTime + 0.1, next: 0, timer: null };
+    const g = m.g; m.start = ac.currentTime + 0.1;
     let k = 0;
     m.timer = setInterval(() => {
       const ahead = ac.currentTime + 0.6;
@@ -191,7 +242,6 @@
         k++;
       }
     }, 150);
-    music = m;
   }
   function stopMusic(fade = 0.3) {
     if (!music || !ac) { music = null; return; }
@@ -199,6 +249,7 @@
     clearInterval(m.timer);
     m.g.gain.setValueAtTime(m.g.gain.value, ac.currentTime);
     m.g.gain.linearRampToValueAtTime(0, ac.currentTime + fade);
+    if (m.src) { m.src.onended = null; try { m.src.stop(ac.currentTime + fade + 0.05); } catch (e) { } }
     setTimeout(() => m.g.disconnect(), fade * 1000 + 1500);
   }
 
@@ -277,5 +328,5 @@
 
   function setMuted(v) { muted = v; localStorage.setItem('ep-mute', v ? '1' : '0'); if (master) master.gain.value = v ? 0 : 0.8; }
 
-  window.AUDIO = { unlock, sfx, seq, tone, noise, voice, playMusic, stopMusic, setMuted, get muted() { return muted; }, MUSIC };
+  window.AUDIO = { unlock, sfx, seq, tone, noise, voice, playMusic, stopMusic, jingle, hasMusic, setMuted, get muted() { return muted; }, MUSIC };
 })();

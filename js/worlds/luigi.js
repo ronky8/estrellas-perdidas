@@ -118,6 +118,7 @@
     }
     ganar() {
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
+      AUDIO.jingle('luigi-victoria', null);
       setTimeout(() => { this.st = 'luz'; this.stT = 0; AUDIO.sfx('clic'); }, 700);
       setTimeout(() => { this.st = 'fin'; this.oscuro = 0; this.text(this.tx.bien || ['Molt bé!'], () => this.toCode()); }, 1700);
     }

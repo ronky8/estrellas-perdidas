@@ -256,6 +256,29 @@ window.CONFIG = {
     }
   ],
 
+  // Música grabada. Si quitas una línea, en ese sitio vuelve a sonar la melodía sintetizada.
+  // Si añades o cambias un archivo, añádelo también a la lista de sw.js y sube su VERSION.
+  musica: {
+    plaza: 'assets/musica/plaza.mp3',               // anuncio de Canela
+    espacio: 'assets/musica/espacio.mp3',           // Estela cuenta la historia
+    observatorio: 'assets/musica/observatorio.mp3', // título y observatorio
+    kirby: 'assets/musica/kirby.mp3',
+    pokemon: 'assets/musica/pokemon.mp3',
+    zelda: 'assets/musica/zelda.mp3',
+    mariokart: 'assets/musica/mariokart.mp3',
+    luigi: 'assets/musica/luigi.mp3',
+    bowser: 'assets/musica/bowser.mp3',
+    final: 'assets/musica/final.mp3',               // la Gran Estrella y los créditos
+    // Músicas cortas de victoria (suenan una vez)
+    'fragmento': 'assets/musica/fragmento.mp3',
+    'gran-estrella': 'assets/musica/gran-estrella.mp3',
+    'pokemon-victoria': 'assets/musica/pokemon-victoria.mp3',
+    'mariokart-victoria': 'assets/musica/mariokart-victoria.mp3',
+    'mariokart-estrella': 'assets/musica/mariokart-estrella.mp3',
+    'luigi-victoria': 'assets/musica/luigi-victoria.mp3',
+    'bowser-victoria': 'assets/musica/bowser-victoria.mp3'
+  },
+
   // Efectos de sonido opcionales (si el archivo no existe se usa el sintetizador)
   sonidos: {}
 };

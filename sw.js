@@ -1,6 +1,6 @@
 // Funciona sin conexión: guarda todos los archivos la primera vez.
 // Sube VERSION cada vez que cambies algo para que el móvil descargue lo nuevo.
-const VERSION = 'ep-3';
+const VERSION = 'ep-4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'js/config.js', 'js/font.js', 'js/audio.js', 'js/engine.js', 'js/sprites.js', 'js/ui.js', 'js/scenes.js', 'js/main.js',
@@ -12,6 +12,7 @@ const FILES = [
   'assets/pokemon/fondo.png', 'assets/pokemon/meowth.png', 'assets/pokemon/may.png', 'assets/pokemon/ball.png',
   'assets/intro/estela.png', 'assets/intro/canela.png',
   'assets/kirby/kirby.png', 'assets/kirby/waddle.png', 'assets/kirby/suelo.png', 'assets/kirby/fondo.png',
+  'assets/musica/plaza.mp3', 'assets/musica/espacio.mp3', 'assets/musica/observatorio.mp3', 'assets/musica/kirby.mp3', 'assets/musica/pokemon.mp3', 'assets/musica/zelda.mp3', 'assets/musica/mariokart.mp3', 'assets/musica/luigi.mp3', 'assets/musica/bowser.mp3', 'assets/musica/final.mp3', 'assets/musica/fragmento.mp3', 'assets/musica/gran-estrella.mp3', 'assets/musica/pokemon-victoria.mp3', 'assets/musica/mariokart-victoria.mp3', 'assets/musica/mariokart-estrella.mp3', 'assets/musica/luigi-victoria.mp3', 'assets/musica/bowser-victoria.mp3',
   'icons/icon-192.png', 'icons/icon-512.png'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

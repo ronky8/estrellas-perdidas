@@ -88,7 +88,7 @@
   // ---------------------------------------------------------------
   class FragmentGet {
     constructor(i) { this.i = i; this.t = 0; this.artScale = 3; this.done = false; }
-    enter() { SAVE.completar(this.i); AUDIO.stopMusic(0.2); setTimeout(() => AUDIO.sfx('star'), 300); }
+    enter() { SAVE.completar(this.i); AUDIO.stopMusic(0.2); setTimeout(() => AUDIO.jingle('fragmento', 'star'), 300); }
     update(dt) { this.t += dt; }
     onUp() { if (this.t > 1.6 && !this.done) { this.done = true; E.go(new SCENES.Hub(), { type: 'star', color: '#000', dur: 0.8 }); } }
     drawArt(c) {

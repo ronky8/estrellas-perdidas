@@ -34,7 +34,7 @@
     }
     enter() {
       AUDIO.playMusic('final');
-      if (this.state === 'talk1') this.say(F().antes || ['Ho has aconseguit!'], () => { this.state = 'fusion'; this.ct = 0; this.box = null; this.pose = 'sorpresa'; });
+      if (this.state === 'talk1') this.say(F().antes || ['Ho has aconseguit!'], () => { this.state = 'fusion'; this.ct = 0; this.box = null; this.pose = 'sorpresa'; if (AUDIO.hasMusic('gran-estrella')) AUDIO.stopMusic(0.6); });
       if (this.state === 'talk2') this.say((F().despues || ['Bon Nadal!']).map(sub), () => this.creditos());
       if (this.paso && this.box) { const b = this.box, i = b.meta.findIndex(m => m.src >= this.paso); if (i >= 0) { b.i = i; b.chars = 1e9; this.pag = b.meta[i].src; this.pose = b.meta[i].tag || 'hablar'; } }
     }
@@ -47,8 +47,12 @@
         const p = this.ct; this.ct += dt;
         if (p < 0.1 && this.ct >= 0.1) AUDIO.sfx('whoosh');
         if (p < 1.0 && this.ct >= 1.0) AUDIO.sfx('sparkle');
-        if (p < 3.0 && this.ct >= 3.0) AUDIO.sfx('star');
-        if (p < 3.4 && this.ct >= 3.4) AUDIO.sfx('chimeEnd');
+        // Con música grabada, «Final Grand Star Appears» suena entera y después vuelve la música del final.
+        if (p < 1.0 && this.ct >= 1.0) AUDIO.jingle('gran-estrella', () => {}, () => { if (E.stack.includes(this)) AUDIO.playMusic('final'); });
+        if (!AUDIO.hasMusic('gran-estrella')) {
+          if (p < 3.0 && this.ct >= 3.0) AUDIO.sfx('star');
+          if (p < 3.4 && this.ct >= 3.4) AUDIO.sfx('chimeEnd');
+        }
         if (this.ct > 6.2) { this.state = 'talk2'; this.say((F().despues || ['Bon Nadal!']).map(sub), () => this.creditos()); }
       }
     }

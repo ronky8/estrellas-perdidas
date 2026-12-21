@@ -123,14 +123,17 @@
       const K = this.K, k = this.item;
       if (k === 'seta' || k === 'triple') { K.turbo = 1.4; AUDIO.sfx('turbo'); }
       else if (k === 'dorada') { K.turbo = 3.2; AUDIO.sfx('turbo'); }
-      else if (k === 'estrella') { K.star = 6; K.spin = 0; AUDIO.sfx('estrella'); }
+      else if (k === 'estrella') { K.star = 6; K.spin = 0; if (AUDIO.hasMusic('mariokart-estrella')) AUDIO.playMusic('mariokart-estrella'); else AUDIO.sfx('estrella'); }
       else if (k === 'verde' || k === 'rojo') { this.balas.push({ x: K.x + Math.cos(K.a) * 20, y: K.y + Math.sin(K.a) * 20, a: K.a, t: 0, rojo: k === 'rojo' }); AUDIO.sfx('lanza'); }
       else if (k === 'rayo') { this.platanos.forEach(b => b.vivo = false); this.rayoT = 0.5; AUDIO.sfx('rayo'); }
       if (--this.usos <= 0) this.item = null;
     }
     actualizarObjetos(dt) {
       const K = this.K;
-      K.star = Math.max(0, (K.star || 0) - dt); K.spin = Math.max(0, (K.spin || 0) - dt); this.rayoT = Math.max(0, this.rayoT - dt);
+      const habiaEstrella = K.star > 0;
+      K.star = Math.max(0, (K.star || 0) - dt);
+      if (habiaEstrella && !K.star && this.st !== 'meta' && this.st !== 'podio') AUDIO.playMusic('mariokart');
+      K.spin = Math.max(0, (K.spin || 0) - dt); this.rayoT = Math.max(0, this.rayoT - dt);
       // pisar un plátano
       for (const b of this.platanos) if (b.vivo && Math.hypot(b.x - K.x, b.y - K.y) < 13) {
         b.vivo = false;
@@ -215,7 +218,7 @@
       this.K.v = 40; this.K.spin = 0; this.held = {}; this.touch = {};
     }
     meta() {
-      this.st = 'meta'; this.stT = 0; AUDIO.sfx('mkMeta');
+      this.st = 'meta'; this.stT = 0; AUDIO.jingle('mariokart-victoria', 'mkMeta');
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.data.mkTiempo = this.tiempo; SAVE.save();
     }
     toCode() {
