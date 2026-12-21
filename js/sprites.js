@@ -150,7 +150,7 @@
   // Tiras de fotogramas recortadas de las hojas reales (assets/…)
   const STRIPS = {
     estela: { src: 'assets/intro/estela.png', cw: 28, ch: 40, anim: { flotar: [0, 1], hablar: [4, 3], mano: [7, 3], sorpresa: [10, 1], quieta: [11, 1] } },
-    kirby: { src: 'assets/kirby/kirby.png', cw: 28, ch: 26, anim: { quieto: [0, 2], andar: [2, 4], salto: [6, 1], caer: [7, 1], aspirar: [8, 3], lleno: [11, 2], llenoAndar: [13, 6], escupir: [19, 2], golpe: [21, 1] } },
+    kirby: { src: 'assets/kirby/kirby.png', cw: 28, ch: 26, anim: { quieto: [0, 2], andar: [2, 4], salto: [6, 1], caer: [7, 1], aspirar: [8, 3], lleno: [11, 2], llenoAndar: [13, 6], escupir: [19, 2], golpe: [21, 1], flotar: [22, 6] } },
     waddle: { src: 'assets/kirby/waddle.png', cw: 24, ch: 24, anim: { andar: [0, 4] } },
     canela: { src: 'assets/intro/canela.png', cw: 22, ch: 27, anim: { quieta: [0, 1], habla: [1, 1], feliz: [2, 1], brazos: [3, 1], saluda: [4, 1], sorpresa: [5, 1], reverencia: [6, 1], risa: [7, 1], charla: [8, 1] } }
   };
@@ -163,7 +163,7 @@
     else { c.save(); c.translate(dx + S.cw, dy); c.scale(-1, 1); c.drawImage(im, i * S.cw, 0, S.cw, S.ch, 0, 0, S.cw, S.ch); c.restore(); }
   }
   // Imágenes sueltas (fondos, suelos)
-  const IMAGES = { kirbySuelo: 'assets/kirby/suelo.png', kirbyFondo: 'assets/kirby/fondo.png', pkFondo: 'assets/pokemon/fondo.png', pkMeowth: 'assets/pokemon/meowth.png', pkMay: 'assets/pokemon/may.png', pkBall: 'assets/pokemon/ball.png', zLink: 'assets/zelda/link.png', zCasa: 'assets/zelda/casa.png', zCofre: 'assets/zelda/cofre.png', mkCircuito: 'assets/mariokart/circuito.png', mkFondo: 'assets/mariokart/fondo.png', mkYoshi: 'assets/mariokart/yoshi.png', mkLakitu: 'assets/mariokart/lakitu.png', mkObjetos: 'assets/mariokart/objetos.png', luCasa: 'assets/luigi/casa.png', luLuigi: 'assets/luigi/luigi.png', luBoo: 'assets/luigi/boo.png', luGadd: 'assets/luigi/gadd.png', bwFondo: 'assets/bowser/fondo.png', bwMario: 'assets/bowser/mario.png', bwLuigi: 'assets/bowser/luigi.png', bwBowser: 'assets/bowser/bowser.png', bwFuego: 'assets/bowser/fuego.png', bwValoracion: 'assets/bowser/valoracion.png' };
+  const IMAGES = { kirbySuelo: 'assets/kirby/suelo.png', kirbyFondo: 'assets/kirby/fondo.png', pkFondo: 'assets/pokemon/fondo.png', pkMeowth: 'assets/pokemon/meowth.png', pkUmbreon: 'assets/pokemon/umbreon-espalda.png', pkMay: 'assets/pokemon/may.png', pkBall: 'assets/pokemon/ball.png', zLink: 'assets/zelda/link.png', zCasa: 'assets/zelda/casa.png', zCofre: 'assets/zelda/cofre.png', mkCircuito: 'assets/mariokart/circuito.png', mkFondo: 'assets/mariokart/fondo.png', mkYoshi: 'assets/mariokart/yoshi.png', mkLakitu: 'assets/mariokart/lakitu.png', mkObjetos: 'assets/mariokart/objetos.png', luCasa: 'assets/luigi/casa.png', luLuigi: 'assets/luigi/luigi.png', luBoo: 'assets/luigi/boo.png', luGadd: 'assets/luigi/gadd.png', bwFondo: 'assets/bowser/fondo.png', bwMario: 'assets/bowser/mario.png', bwLuigi: 'assets/bowser/luigi.png', bwBowser: 'assets/bowser/bowser.png', bwFuego: 'assets/bowser/fuego.png', bwValoracion: 'assets/bowser/valoracion.png' };
   const preloadList = () => Object.entries(STRIPS).map(([k, v]) => [k, v.src]).concat(Object.entries(IMAGES));
 
   window.SPR = { make, draw, get: n => cache[n], drawStar, starCanvas, frame, STRIPS, preloadList };

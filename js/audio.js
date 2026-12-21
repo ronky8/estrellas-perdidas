@@ -90,6 +90,9 @@
     star: () => seq('G5:1 C6:1 E6:1 G6:1 C7:4', { bpm: 420, wave: 'triangle', vol: 0.22, decay: true, ratio: 1.5 }),
     // Kirby
     jump: () => { const t = ac.currentTime; tone(520, t, 0.12, { wave: 'square', vol: 0.1, slide: 2.2 }); },
+    kirbySalto: () => SFX.jump(),
+    flap: () => { const t = ac.currentTime; tone(260, t, 0.09, { wave: 'triangle', vol: 0.14, slide: 1.8 }); noise(t, 0.06, 0.05, 1800); },
+    exhale: () => { const t = ac.currentTime; noise(t, 0.22, 0.14, 1400); tone(500, t, 0.15, { wave: 'triangle', vol: 0.1, slide: 0.4 }); },
     land: () => noise(ac.currentTime, 0.06, 0.12, 400),
     inhale: () => noise(ac.currentTime, 0.14, 0.09, 2500),
     swallow: () => { const t = ac.currentTime; tone(700, t, 0.12, { wave: 'triangle', vol: 0.2, slide: 0.4 }); },
@@ -98,6 +101,8 @@
     poof: () => { const t = ac.currentTime; noise(t, 0.2, 0.2, 1200); tone(1200, t, 0.1, { wave: 'triangle', vol: 0.12, slide: 0.5 }); },
     // Pokémon
     battle: () => seq('C6:1 B5:1 A#5:1 A5:1 G#5:1 G5:1 F#5:1 F5:1 E5:1 D#5:1 D5:1 C#5:1 C5:2', { bpm: 900, vol: 0.12 }),
+    cryKira: () => { const t = ac.currentTime; tone(420, t, 0.14, { wave: 'sawtooth', vol: 0.12, slide: 1.3 }); tone(520, t + 0.14, 0.3, { wave: 'sawtooth', vol: 0.12, slide: 0.55 }); },
+    scratch: () => { const t = ac.currentTime; noise(t, 0.07, 0.18, 2500); noise(t + 0.09, 0.07, 0.18, 2500); tone(1400, t, 0.12, { wave: 'square', vol: 0.06, slide: 0.5 }); },
     cry: () => { const t = ac.currentTime; tone(900, t, 0.12, { wave: 'sawtooth', vol: 0.12, slide: 1.4 }); tone(1200, t + 0.12, 0.25, { wave: 'sawtooth', vol: 0.12, slide: 0.6 }); },
     absorb: () => { const t = ac.currentTime; tone(300, t, 0.35, { wave: 'square', vol: 0.12, slide: 3 }); },
     shake: () => { const t = ac.currentTime; tone(180, t, 0.06, { wave: 'square', vol: 0.15 }); tone(140, t + 0.1, 0.06, { wave: 'square', vol: 0.15 }); },
@@ -134,6 +139,21 @@
     if (!name || !ac || muted) return;
     if (buffers[name]) return playBuf(name);
     SFX[name] && SFX[name]();
+  }
+  function hasSfx(name) { return !!(CONFIG.sonidos || {})[name]; }
+  // Sonido en bucle (motor, aspirar...). Devuelve un mando con rate(), vol() y stop(); si no hay archivo, no suena nada.
+  function loop(name, { vol = 1, rate = 1 } = {}) {
+    const nada = { rate() { }, vol() { }, stop() { } };
+    if (!ac || !buffers[name]) return nada;
+    const s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = buffers[name]; s.loop = true; s.playbackRate.value = rate; g.gain.value = vol;
+    s.connect(g); g.connect(sfxGain); s.start();
+    let parado = false;
+    return {
+      rate(r) { if (!parado) s.playbackRate.setTargetAtTime(r, ac.currentTime, 0.08); },
+      vol(v) { if (!parado) g.gain.setTargetAtTime(v, ac.currentTime, 0.08); },
+      stop(fade = 0.15) { if (parado) return; parado = true; g.gain.setTargetAtTime(0, ac.currentTime, fade / 3); try { s.stop(ac.currentTime + fade + 0.05); } catch (e) { } }
+    };
   }
   function playBuf(name, vol = 1) {
     const s = ac.createBufferSource(); s.buffer = buffers[name];
@@ -328,5 +348,5 @@
 
   function setMuted(v) { muted = v; localStorage.setItem('ep-mute', v ? '1' : '0'); if (master) master.gain.value = v ? 0 : 0.8; }
 
-  window.AUDIO = { unlock, sfx, seq, tone, noise, voice, playMusic, stopMusic, jingle, hasMusic, setMuted, get muted() { return muted; }, MUSIC };
+  window.AUDIO = { unlock, sfx, seq, tone, noise, voice, playMusic, stopMusic, jingle, hasMusic, hasSfx, loop, setMuted, get muted() { return muted; }, MUSIC };
 })();

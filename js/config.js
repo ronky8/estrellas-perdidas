@@ -1,6 +1,7 @@
 // =====================================================================
 //  CONFIGURACIÓN: aquí se editan textos, fases, códigos y el escondite.
 //  Los textos del juego están en catalán. {nombre} se sustituye por el nombre de la jugadora.
+//  {saludo} se sustituye por «Bon dia» (6-12 h), «Bona tarda» (12-19 h) o «Bona nit» (a partir de las 19 h).
 // =====================================================================
 window.CONFIG = {
   nombre: 'Judit',
@@ -51,7 +52,7 @@ window.CONFIG = {
   // Estela: hablar, mano, sorpresa, quieta
   intro: {
     canela: [
-      '[saluda] Atenció, atenció! Bon dia a tothom! Bé, a tothom no... Bon dia, {nombre}!',
+      '[saluda] Atenció, atenció! {saludo} a tothom! Bé, a tothom no... {saludo}, {nombre}!',
       '[charla] Us parla la Canela, des de l\'oficina d\'aquesta casa, amb un avís importantíssim.',
       '[sorpresa] Ahir a la nit, mentre tothom dormia, van caure del cel tres estrelles enormes. PUM! PUM! I PUM!',
       '[risa] La Kira i la Nala ni es van immutar, però a mi gairebé em cau el cafè per sobre. Ai, quin ensurt!',
@@ -90,7 +91,8 @@ window.CONFIG = {
         intro: [
           'Poyo, poyo! «Traducció de l\'idioma Kirby: Hola, {nombre}! Quina il·lusió veure\'t a Dream Land!»',
           'Poyo! «Un fragment d\'estrella ha caigut a casa teva, just on es fa el menjar. I jo de menjar en sé MOLTÍSSIM.»',
-          '«Mou-te amb les fletxes, salta amb A i aspira amb B. Al final del camí t\'espera una endevinalla... i alguna cosa per picar!»'
+          '«Mou-te amb les fletxes, salta amb A i aspira amb B. Si a l\'aire tornes a prémer A, m\'inflo i volo! Prem B per desinflar-me.»',
+          '«Al final del camí t\'espera una endevinalla... i alguna cosa per picar!»'
         ],
         acertijo: 'Poyo! «Tinc mànec però no soc fruita, em poso al foc sense queixar-me i en mi es fan les truites. Aspira la resposta!»',
         acertijoCorto: 'Tinc mànec però no soc fruita, em poso al foc i en mi es fan les truites.',
@@ -100,38 +102,47 @@ window.CONFIG = {
           '«Busca per la cuina una targeta amb un codi i escriu-lo a la pantalla següent. Jo t\'espero aquí berenant.»'
         ],
         resuelto: ['Poyo! «Ja has resolt l\'endevinalla! El fragment és a la cuina: busca la targeta i escriu-ne el codi.»'],
-        pistaJuego: 'Avança amb ► fins al final del camí. Si un Waddle Dee et molesta, mantén B per aspirar-lo i torna a prémer B per escopir-lo.',
+        pistaJuego: 'Avança amb ► fins al final del camí. Si un Waddle Dee et molesta, mantén B per aspirar-lo i torna a prémer B per escopir-lo. Si a l\'aire prems A diverses vegades, en Kirby vola.',
         pistaAcertijo: 'Les truites es fan en una... paella! Posa\'t davant seu i mantén premut B.'
       }
     },
     {
-      id: 'pokemon', mundo: 'Ruta 1', guia: 'en Meowth', lugar: 'al menjador, entre les joguines de la Kira i la Nala', codigo: 'MIAU', estrella: 1,
+      id: 'pokemon', mundo: 'Ruta 1', guia: 'la Nala', lugar: 'al menjador, entre les joguines de la Kira i la Nala', codigo: 'MIAU', estrella: 1,
       color: '#ffd23f',
-      pista: 'Al Meowth li encanten les coses que brillen... i les joguines de gat. Busca al menjador.',
-      // Nombres que salen en LLUITAR → QUI ÉS? y cuál es el bueno
-      opciones: ['PIKACHU', 'MEOWTH', 'EEVEE', 'TOGEPI'], correcta: 'MEOWTH',
+      pista: 'A la Nala li encanten les coses que brillen... i les joguines de gat. Busca al menjador.',
+      // Combate de joc: la KIRA (Umbreon de la Judit) contra la NALA (un Meowth salvatge).
+      // Els atacs gairebé no fan mal; quan la NALA es cansa (o menja llaminadures), es deixa atrapar.
       textos: {
-        aparece: 'Ha aparegut un POKéMON salvatge!',
-        pistas: [
-          'Però quin POKéMON és? Només se\'n veu la silueta...',
-          'Pistes: fa «miau», li encanten les monedes brillants i porta un amulet daurat al front.',
-          'Toca LLUITAR per endevinar qui és.'
+        aparece: 'Ha aparegut la NALA salvatge! Té ganes de jugar...',
+        envia: ['Endavant, KIRA!'],
+        pregunta: 'Què hauria de fer la KIRA?',
+        atacsKira: [
+          { nom: 'ATAC RÀPID', efecte: ['La NALA ha rebut un copet... i ha fet veure que no li ha fet res.'] },
+          { nom: 'MOSSEGADETA', efecte: ['Ha estat una mossegadeta de mentida. La NALA respon amb un «miau» ofès.'] },
+          { nom: 'COP DE CUA', efecte: ['La cua de la KIRA li ha fet pessigolles al nas de la NALA!'] },
+          { nom: 'MIRADA FIXA', efecte: ['La KIRA mira fixament la NALA... La NALA s\'ha posat nerviosa!'] }
         ],
-        acierto: ['És MEOWTH! I sembla que no vol baralla: només vol moixaines.', 'És la teva oportunitat! Obre la MOTXILLA i llança-li la POKé BALL.'],
-        fallo: ['No és {x}! El POKéMON salvatge et mira amb cara de «de debò?».'],
-        luchar: ['No, dona, no! A un gatet no se li pega! Millor fes servir la POKé BALL de la MOTXILLA.'],
-        antes: ['Espera! Primer esbrina qui és: toca LLUITAR i tria el seu nom.'],
-        pokemon: ['Els teus POKéMON són a casa fent la migdiada amb la Kira i la Nala.'],
+        atacsNala: [
+          { nom: 'ESGARRAPADA', efecte: ['La KIRA ni s\'ha immutat. Té el pèl massa gruixut!'] },
+          { nom: 'BUFEC', efecte: ['«FFFFF!» La KIRA ha abaixat les orelles un moment.'] },
+          { nom: 'COIXINETS', efecte: ['La NALA li ha donat copets amb les potes. Quin mal... que no fa!'] },
+          { nom: 'SALT SORPRESA', efecte: ['La NALA ha saltat des de darrere el sofà. Però la KIRA ja s\'ho esperava!'] }
+        ],
+        cansada: ['La NALA està esgotada de tant jugar! Ara és el moment: llança-li una POKé BALL!'],
+        escapa: ['Oh, no! La NALA ha sortit de la POKé BALL d\'un salt!', 'Encara té massa ganes de jugar. Cansa-la una mica més!'],
+        pokemon: ['La KIRA no vol deixar la baralla per res del món!'],
         huir: ['No pots fugir! Hi ha un fragment d\'estrella en joc.'],
-        chuche: ['Nyam! El POKéMON s\'ha cruspit la llaminadura de tonyina... i ara et mira amb ulls de xai.'],
-        atrapado: ['Fet! MEOWTH capturat!', 'Les dades de MEOWTH es registraran a la POKéDEX.'],
-        dexInfo: ['Núm. 052', 'MEOWTH', 'POKéMON Gat', 'ALÇ. 0,4 m', 'PES 4,2 kg'],
+        chuche: ['Nyam! La NALA s\'ha cruspit la llaminadura de tonyina... i ara et mira amb ulls de xai.'],
+        sinChuches: ['No et queden llaminadures! La NALA les ha fet desaparèixer totes.'],
+        atrapado: ['Fet! NALA capturada!', 'Les dades de la NALA es registraran a la POKéDEX.'],
+        dexInfo: ['Núm. 052', 'NALA', 'POKéMON Gat', 'ALÇ. 0,4 m', 'PES 4,2 kg'],
         pokedex: [
           'Li encanten les coses rodones i brillants. De nit surt a buscar-les i se les emporta al seu amagatall.',
+          'Sempre està jugant a barallar-se amb la KIRA, però al final dormen juntes.',
           'Aquest exemplar va trobar un fragment d\'estrella i el va amagar on més li agrada jugar: entre les joguines de la Kira i la Nala, al menjador.'
         ],
-        pistaQuien: 'Fa «miau» i porta un amulet al front... és un gat! Toca LLUITAR i tria MEOWTH.',
-        pistaBall: 'Toca MOTXILLA i després POKé BALL.'
+        pistaLluita: 'Toca LLUITAR i tria un atac de la KIRA, o dona-li LLAMINADURES a la NALA perquè es cansi de jugar.',
+        pistaBall: 'La NALA ja està cansada! Toca MOTXILLA i després POKé BALL.'
       }
     },
     {
@@ -199,15 +210,19 @@ window.CONFIG = {
         lugarJuego: 'Casa dels germans',
         intro: [
           'Ah, hola, {nombre}! Soc el professor E. Gadd, el més gran expert en fantasmes del Regne Xampinyó.',
-          'Tres Boos s\'han colat a casa d\'en Mario i en Luigi, i un s\'ha endut un fragment d\'estrella!',
+          'Uns quants Boos s\'han colat a casa d\'en Mario i en Luigi... i el seu cap, el GRAN BOO, s\'ha endut un fragment d\'estrella!',
           'En Luigi ha vingut amb la meva Poltergust... tot i que tremola com un flam.',
           'Els Boos odien la llum. Mou la llanterna amb el dit i, quan n\'il·luminis un, mantén-hi la llum a sobre fins que en Luigi l\'aspiri.',
           'Ah, i una cosa... els Boos sempre apaguen el llum!'
         ],
         apagon: ['Mamma mia! S\'ha anat el llum! {nombre}, mou la llanterna amb el dit... i escolta les rialletes!'],
-        ayuda: 'Arrossega el dit per moure la llanterna. Atrapa els 3 Boos!',
+        ayuda: 'Arrossega el dit per moure la llanterna i atrapa tots els Boos!',
+        ronda2: ['Bona feina! Però... encara se senten rialles. N\'hi ha quatre més, i aquests són més espavilats: quan la llum se\'ls acosta, s\'aparten!', 'Acosta-t\'hi a poc a poc i, quan s\'aturin, il·lumina\'ls.'],
+        granBoo: ['Ui, ui, ui... aquesta rialla tan greu... És el GRAN BOO! És ell qui té el fragment!', 'És molt fort: hauràs d\'aguantar-hi la llum molta estona. S\'escaparà un parell de cops, però la barra no es buida. No et rendeixis!'],
+        huida: 'S\'ha escapat!',
+        pistaGran: 'Mantén la llum sobre el Gran Boo fins que la barra s\'ompli del tot. Quan s\'escapi, busca\'l seguint les rialles: la barra no es buida.',
         bien: [
-          'Fantàstic! Els tres Boos dins la Poltergust! En Luigi gairebé es desmaia, però ha estat molt valent.',
+          'Fantàstic! El Gran Boo i tota la seva colla dins la Poltergust! En Luigi gairebé es desmaia, però ha estat molt valent.',
           'En aspirar-los ha caigut això: mig fragment d\'estrella. L\'altra meitat és a casa teva de veritat.',
           'I ja saps on s\'amaguen els fantasmes: on es dorm. Ves a l\'HABITACIÓ DE MATRIMONI, apaga el llum... i busca la targeta amb el codi. Sense por!'
         ],
@@ -251,7 +266,7 @@ window.CONFIG = {
           { q: 'Mario', t: 'Wahoo! Ho has aconseguit, {nombre}! Porta l\'últim fragment a l\'Estela. Les estrelles tornen a estar completes!' }
         ],
         resuelto: [{ q: 'Mario', t: 'En Bowser ja s\'ha rendit! Porta l\'últim fragment a l\'Estela.' }],
-        pistaCombate: 'Quan sigui el torn d\'en Mario, prem A; el d\'en Luigi, B. Torna a prémer just quan caigui sobre en Bowser per fer-li dos cops. Quan en Bowser escupi foc, prem el botó del germà a qui apunta just abans que li arribi. Si cauen tots dos, es torna a començar i el botó brillarà per ajudar-te.'
+        pistaCombate: 'Quan sigui el torn d\'en Mario, prem A; el d\'en Luigi, B. Torna a prémer just quan caigui sobre en Bowser per fer-li dos cops. Quan en Bowser escupi foc, prem el botó del germà a qui apunta just abans que li arribi. Si tardes massa a prémer, en Bowser s\'impacienta i ataca: vigila la barra de sobre el botó! Si cauen tots dos, es torna a començar i el botó brillarà per ajudar-te.'
       }
     }
   ],
@@ -280,5 +295,18 @@ window.CONFIG = {
   },
 
   // Efectos de sonido opcionales (si el archivo no existe se usa el sintetizador)
-  sonidos: {}
+  // Cada nombre es un efecto del juego; el archivo lo sustituye por la grabación del juego original.
+  sonidos: {
+    // Kirby (Kirby Star Allies)
+    kirbySalto: 'assets/sonidos/kirby-salto.mp3', inhale: 'assets/sonidos/kirby-aspira.mp3', exhale: 'assets/sonidos/kirby-bufa.mp3',
+    flap: 'assets/sonidos/kirby-vola.mp3', spit: 'assets/sonidos/kirby-escupe.mp3',
+    // Mario Kart Wii
+    mkBeep: 'assets/sonidos/mk-cuenta.mp3', mkGo: 'assets/sonidos/mk-sortida.mp3', caja: 'assets/sonidos/mk-ruleta.mp3',
+    turbo: 'assets/sonidos/mk-turbo.mp3', resbala: 'assets/sonidos/mk-trompo.mp3', rayo: 'assets/sonidos/mk-raig.mp3',
+    motor: 'assets/sonidos/mk-motor.wav',
+    // Luigi's Mansion
+    jiji: 'assets/sonidos/boo-riu.mp3', clic: 'assets/sonidos/llanterna.mp3', aspira: 'assets/sonidos/poltergust.mp3',
+    // Mario & Luigi: Bowser's Inside Story (veu d'en Bowser)
+    rugido: 'assets/sonidos/bowser-rugit.mp3'
+  }
 };

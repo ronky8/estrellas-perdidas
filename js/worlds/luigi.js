@@ -9,7 +9,15 @@
 
   // Escondites (en coordenadas de la imagen de la casa, 376x302)
   const SITIOS = [[105, 70], [150, 82], [255, 85], [300, 120], [215, 160], [60, 150], [95, 205], [250, 230], [320, 205], [180, 215]];
-  const RADIO = 36, TIEMPO_ASPIRAR = 1.1;
+  const RADIO = 36;
+  // Tres rondas: tres Boos; cuatro Boos más listos que se apartan de la luz; y el Gran Boo, que se escapa dos veces.
+  const RONDAS = [
+    { n: 3, vel: 16, aspirar: 1.1 },
+    { n: 4, vel: 22, aspirar: 1.3, esquivan: true },
+    { n: 1, vel: 26, aspirar: 3.2, gran: true, escapes: [0.35, 0.7] }
+  ];
+  // Escondite al azar lejos de un punto
+  const lejos = (x, y) => { const ops = SITIOS.filter(s => Math.hypot(s[0] - x, s[1] - y) > 120); return ops[Math.floor(Math.random() * ops.length)] || SITIOS[0]; };
 
   // Bocadillo de Superstar Saga: blanco, borde oscuro y sombra
   function mlBox(c, x, y, w, h) {
@@ -42,17 +50,33 @@
       this.i = i; this.f = CONFIG.fases[i]; this.tx = this.f.textos || {};
       this.t = 0; this.st = 'intro'; this.stT = 0; this.queue = []; this.chars = 0; this.textOn = false;
       this.luz = { x: 188, y: 140 }; this.oscuro = 0; this.cogidos = 0; this.ultimoHallazgo = 0;
-      this.boos = [[1, 6], [3, 7], [5, 9]].map(([a, b], n) => ({ x: SITIOS[a][0], y: SITIOS[a][1], tx: SITIOS[b][0], ty: SITIOS[b][1], st: 'libre', lit: 0, wait: n, t: n * 2.3, risa: 4 + n * 2.5 }));
+      this.ronda = 0; this.crearBoos();
       this.buttons = [UI.hintButton(() => showHint(this.pista()))];
       const res = SAVE.data.res || {};
       if (opt.estado === 'juego') { this.st = 'juego'; this.oscuro = 1; }
       else if (opt.estado === 'pillado') { this.st = 'juego'; this.oscuro = 1; const b = this.boos[0]; b.x = 150; b.y = 120; b.st = 'aturdido'; b.lit = 0.6; this.luz = { x: 154, y: 122 }; this.cogidos = 1; this.boos[2].st = 'cogido'; }
+      else if (opt.estado === 'ronda2' || opt.estado === 'gran') { this.st = 'juego'; this.oscuro = 1; this.ronda = opt.estado === 'gran' ? 2 : 1; this.crearBoos(); }
       else if (opt.estado === 'fin' || opt.estado === 'resuelto' || (!opt.estado && res[this.f.id])) {
         this.st = 'fin'; this.cogidos = 3; this.boos.forEach(b => b.st = 'cogido');
         this.text(this.tx.resuelto || ['La targeta és a l\'habitació de matrimoni.'], () => this.toCode());
       } else this.text(this.tx.intro || ['Luigi!'], () => { this.st = 'apagon'; this.stT = 0; AUDIO.sfx('clic'); });
     }
+    get R() { return RONDAS[this.ronda]; }
+    get aspirar() { return this.R.aspirar; }
+    crearBoos() {
+      const R = this.R, usados = new Set();
+      const sitio = () => { let k; do k = Math.floor(Math.random() * SITIOS.length); while (usados.has(k) && usados.size < SITIOS.length); usados.add(k); return SITIOS[k]; };
+      this.cogidos = 0;
+      this.boos = Array.from({ length: R.n }, (_, n) => { const a = sitio(), b = sitio(); return { x: a[0], y: a[1], tx: b[0], ty: b[1], st: 'libre', lit: 0, base: 0, escapes: 0, wait: n, t: n * 2.3, risa: 3 + n * 2, esq: 0 }; });
+    }
+    siguienteRonda() {
+      this.ronda++;
+      const t = this.ronda === 1 ? (this.tx.ronda2 || ['Encara se senten rialles... N\'hi ha quatre més, i aquests s\'aparten de la llum!'])
+        : (this.tx.granBoo || ['Ui, ui, ui! És el GRAN BOO! Aguanta-hi la llum molta estona: s\'escaparà un parell de cops, però no et rendeixis!']);
+      this.crearBoos(); this.text(t, () => { });
+    }
     pista() {
+      if (this.st === 'juego' && this.R.gran) return this.tx.pistaGran || 'El Gran Boo és molt fort: mantén-hi la llum fins que la barra s\'ompli del tot. Quan s\'escapi, busca\'l amb la llanterna (escolta les rialles!). La barra no es buida.';
       if (this.st === 'juego') return this.tx.pistaJuego || 'Arrossega el dit per l\'habitació: la llanterna el segueix. Mantén la llum sobre un Boo fins que en Luigi l\'aspiri.';
       return this.f.pista;
     }
@@ -97,24 +121,40 @@
         if (b.st === 'aspirado') {
           b.k = Math.min(1, (b.k || 0) + dt / 0.8);
           b.x += (P.x - b.x) * Math.min(1, dt * 5); b.y += (P.y - 36 - b.y) * Math.min(1, dt * 5);
-          if (b.k >= 1) { b.st = 'cogido'; this.cogidos++; AUDIO.sfx('pop'); this.ultimoHallazgo = 0; if (this.cogidos >= 3) this.ganar(); }
+          if (b.k >= 1) {
+            b.st = 'cogido'; this.cogidos++; AUDIO.sfx('pop'); this.ultimoHallazgo = 0;
+            if (this.cogidos >= this.R.n) { if (this.ronda < RONDAS.length - 1) setTimeout(() => this.siguienteRonda(), 600); else this.ganar(); }
+          }
           continue;
         }
-        const lit = Math.hypot(b.x - L.x, b.y - L.y) < RADIO - 4;
+        const R = this.R, dL = Math.hypot(b.x - L.x, b.y - L.y), lit = dL < RADIO - 4 + (R.gran ? 10 : 0);
         if (b.st === 'libre') {
-          if (lit) { b.st = 'aturdido'; b.lit = 0; AUDIO.sfx('buh'); this.susto = 0.5; }
+          if (lit) { b.st = 'aturdido'; b.lit = b.base; AUDIO.sfx('buh'); this.susto = 0.5; }
           else {
-            if (b.wait > 0) b.wait -= dt;
-            else { const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy); if (d < 2) { const s = SITIOS[Math.floor(Math.random() * SITIOS.length)]; b.tx = s[0]; b.ty = s[1]; b.wait = 1.5 + Math.random() * 2; } else { b.x += dx / d * 16 * dt; b.y += dy / d * 16 * dt; } }
+            b.esq = Math.max(-1.6, b.esq - dt);
+            // Los Boos listos se apartan cuando la luz se les acerca (a ratos, para que se puedan pillar)
+            if (R.esquivan && dL < RADIO + 22 && b.esq <= -1.6) b.esq = 0.7;
+            if (b.esq > 0) { const d = Math.max(1, dL); b.x = Math.max(10, Math.min(366, b.x + (b.x - L.x) / d * R.vel * 2.6 * dt)); b.y = Math.max(20, Math.min(270, b.y + (b.y - L.y) / d * R.vel * 2.6 * dt)); }
+            else if (b.wait > 0) b.wait -= dt;
+            else { const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy); if (d < 2) { const s = SITIOS[Math.floor(Math.random() * SITIOS.length)]; b.tx = s[0]; b.ty = s[1]; b.wait = 1.5 + Math.random() * 2; } else { b.x += dx / d * R.vel * dt; b.y += dy / d * R.vel * dt; } }
             b.risa -= dt; if (b.risa <= 0) { b.risa = 7 + Math.random() * 4 - (this.ultimoHallazgo > 20 ? 4 : 0); b.riendo = 1.4; AUDIO.sfx('jiji'); }
           }
         } else if (b.st === 'aturdido') {
-          if (lit) { b.lit += dt; if (b.lit >= TIEMPO_ASPIRAR) { b.st = 'aspirado'; b.k = 0; AUDIO.sfx('aspira'); } }
-          else { b.lit -= dt * 1.5; if (b.lit <= 0) { b.st = 'libre'; b.riendo = 1.4; AUDIO.sfx('jiji'); const s = SITIOS[Math.floor(Math.random() * SITIOS.length)]; b.tx = s[0]; b.ty = s[1]; b.wait = 0; } }
+          if (lit) {
+            b.lit += dt;
+            // El Gran Boo se escapa al llegar a ciertos puntos de la barra (lo ganado no se pierde)
+            const esc = (R.escapes || [])[b.escapes];
+            if (esc !== undefined && b.lit >= esc * this.aspirar) {
+              b.escapes++; b.base = b.lit; b.st = 'libre'; b.riendo = 1.8; b.esq = 0; AUDIO.sfx('jiji');
+              const s = lejos(b.x, b.y); b.x = s[0]; b.y = s[1]; b.tx = s[0]; b.ty = s[1]; b.wait = 1;
+              this.huida = 1.6;
+            } else if (b.lit >= this.aspirar) { b.st = 'aspirado'; b.k = 0; AUDIO.sfx('aspira'); }
+          }
+          else { b.lit -= dt * 1.5; if (b.lit <= b.base) { b.lit = b.base; b.st = 'libre'; b.riendo = 1.4; AUDIO.sfx('jiji'); const s = SITIOS[Math.floor(Math.random() * SITIOS.length)]; b.tx = s[0]; b.ty = s[1]; b.wait = 0; } }
         }
         b.riendo = Math.max(0, (b.riendo || 0) - dt);
       }
-      this.susto = Math.max(0, (this.susto || 0) - dt);
+      this.susto = Math.max(0, (this.susto || 0) - dt); this.huida = Math.max(0, (this.huida || 0) - dt);
     }
     ganar() {
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
@@ -140,7 +180,7 @@
       if (B) for (const b of this.boos) {
         if (b.st === 'cogido') continue;
         const mareo = b.st !== 'libre', f = mareo ? 4 + Math.floor(this.t * 8) % 4 : Math.floor(this.t * 4) % 4;
-        const bob = Math.round(Math.sin(b.t * 2.4) * 3), s = b.st === 'aspirado' ? 1 - b.k * 0.85 : 1;
+        const bob = Math.round(Math.sin(b.t * 2.4) * 3), s = (b.st === 'aspirado' ? 1 - b.k * 0.85 : 1) * (this.R.gran ? 2 : 1);
         const bx = Math.round(ox + b.x), by = Math.round(oy + b.y + bob);
         c.save(); c.translate(bx, by); if (b.st === 'aspirado') c.rotate(b.k * 9);
         c.drawImage(B, f * 26, 0, 26, 24, Math.round(-13 * s), Math.round(-12 * s), Math.round(26 * s), Math.round(24 * s)); c.restore();
@@ -172,11 +212,12 @@
       }
       // barra de medida del aspirado
       const at = this.boos.find(b => b.st === 'aturdido');
-      if (at) { const bx = Math.round(ox + at.x - 14), by = Math.round(oy + at.y + 16); c.fillStyle = '#201030'; c.fillRect(bx, by, 28, 5); c.fillStyle = '#58e070'; c.fillRect(bx + 1, by + 1, Math.round(26 * Math.min(1, at.lit / TIEMPO_ASPIRAR)), 3); }
+      if (at) { const g = this.R.gran, bw = g ? 48 : 28, bx = Math.round(ox + at.x - bw / 2), by = Math.round(oy + at.y + (g ? 28 : 16)); c.fillStyle = '#201030'; c.fillRect(bx, by, bw, 5); c.fillStyle = '#58e070'; c.fillRect(bx + 1, by + 1, Math.round((bw - 2) * Math.min(1, at.lit / this.aspirar)), 3); }
+      if (this.huida > 0) FONT.draw(c, this.tx.huida || 'S\'ha escapat!', w / 2, oy + 140 - (1.6 - this.huida) * 10, '#c8a0f8', { align: 'center', scale: 2, outline: '#201030' });
       // marcador
       c.fillStyle = '#000'; c.fillRect(0, 0, w, oy);
       FONT.draw(c, this.tx.lugarJuego || 'Mansió dels germans', 10, 11, '#c8f8d0', { shadow: '#203020' });
-      if (B) for (let k = 0; k < 3; k++) { c.globalAlpha = k < this.cogidos ? 1 : 0.25; c.drawImage(B, 4 * 26, 0, 26, 24, w - 120 + k * 24, 4, 21, 19); c.globalAlpha = 1; }
+      if (B) for (let k = 0, n = this.R.n; k < n; k++) { c.globalAlpha = k < this.cogidos ? 1 : 0.25; c.drawImage(B, 4 * 26, 0, 26, 24, w - 24 - n * 24 + k * 24, 4, 21, 19); c.globalAlpha = 1; }
       // panel inferior
       const py = oy + 302 + 6;
       c.fillStyle = '#000'; c.fillRect(0, py - 6, w, h - py + 6);
@@ -185,7 +226,7 @@
         const ls = FONT.wrap(this.tx.ayuda || 'Arrossega el dit per moure la llanterna. Atrapa els 3 Boos!', (w - 32) / 2).slice(0, 4);
         mlBox(c, 6, py + 4, w - 12, 20 + ls.length * 22);
         ls.forEach((l, k) => FONT.draw(c, l, 16, py + 14 + k * 22, '#282018', { scale: 2 }));
-        FONT.draw(c, `Boos: ${this.cogidos} de 3`, w / 2, py + 40 + ls.length * 22, '#c8f8d0', { align: 'center', scale: 2, shadow: '#203020' });
+        FONT.draw(c, this.R.gran ? `Ronda 3 de 3: el Gran Boo` : `Ronda ${this.ronda + 1} de 3 · Boos: ${this.cogidos} de ${this.R.n}`, w / 2, py + 40 + ls.length * 22, '#c8f8d0', { align: 'center', scale: 2, shadow: '#203020' });
       }
       for (const b of this.buttons) b.draw ? b.draw(c) : UI.drawButton(c, b);
     }

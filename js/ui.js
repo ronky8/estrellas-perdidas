@@ -18,7 +18,9 @@
   SAVE.load();
 
   // Sustituciones en textos
-  const T = s => String(s).replace(/\{nombre\}/g, CONFIG.nombre);
+  // {saludo}: «Bon dia» hasta las 12, «Bona tarda» hasta las 19 y «Bona nit» después (y de madrugada).
+  const saludo = () => { const h = new Date().getHours(); return h >= 6 && h < 12 ? 'Bon dia' : h >= 12 && h < 19 ? 'Bona tarda' : 'Bona nit'; };
+  const T = s => String(s).replace(/\{nombre\}/g, CONFIG.nombre).replace(/\{saludo\}/g, saludo);
   // Normaliza códigos: sin tildes, mayúsculas, sin espacios
   const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9ÑÇ]/g, '');
 

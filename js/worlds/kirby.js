@@ -10,6 +10,8 @@
   const SEGS = [[0, 290, 84], [290, 340, 68], [340, 548, 84], [548, 636, 68], [636, 706, 84]];
   const LW = 706;
   const hAt = x => { for (const [a, b, h] of SEGS) if (x >= a && x < b) return h; return 84; };
+  // Vuelo: impulso de cada aleteo y altura máxima (en píxeles de la escena)
+  const FLAP = -115, TECHO = 22;
 
   // Objetos que se pueden aspirar en el acertijo (dibujados a mano, estilo GBA)
   const OBJ = {
@@ -100,6 +102,7 @@
       }), { type: 'blinds', color: NAVY, dur: 0.6 });
     }
     resize() { this.box && this.box.layout(); this.buttons[0].x = W() - 30; }
+    exit() { this.inh && this.inh.stop(); this.inh = null; }
 
     // ---------- mandos en pantalla ----------
     pads() {
@@ -120,9 +123,12 @@
     }
     press(k) {
       this.held[k] = true; const K = this.K;
-      if (k === 'A' && K.on && K.st !== 'golpe') { K.vy = K.mouth ? -140 : -175; K.on = false; AUDIO.sfx('jump'); }
+      if (k === 'A' && K.on && K.st !== 'golpe') { K.vy = K.mouth ? -140 : -175; K.on = false; AUDIO.sfx('kirbySalto'); }
+      // En el aire, A otra vez: Kirby se infla y vuela (cada pulsación es un aleteo)
+      else if (k === 'A' && !K.on && !K.mouth && K.st !== 'golpe' && K.st !== 'aspira') { K.puff = true; K.vy = FLAP; AUDIO.sfx('flap'); }
       if (k === 'B') {
-        if (K.mouth === 'waddle') this.spit();
+        if (K.puff) this.exhale();
+        else if (K.mouth === 'waddle') this.spit();
         else if (!K.mouth && K.st === 'normal') { K.st = 'aspira'; K.stT = 0; }
       }
     }
@@ -136,6 +142,13 @@
       const K = this.K; K.mouth = null; K.st = 'escupe'; K.stT = 0;
       this.stars.push({ x: K.x + K.face * 10, y: K.y - 10, vx: K.face * 150, life: 1.2 });
       AUDIO.sfx('spit');
+    }
+    // Suelta el aire: Kirby se desinfla y lanza una bocanada que también tumba Waddle Dees
+    exhale() {
+      const K = this.K; if (!K.puff) return;
+      K.puff = false; K.st = 'escupe'; K.stT = 0;
+      this.stars.push({ x: K.x + K.face * 10, y: K.y - 10, vx: K.face * 110, life: 0.35, aire: true });
+      AUDIO.sfx('exhale');
     }
     pop(text, x, y, col = '#ffffff') { this.pops.push({ text, x, y, t: 0, col }); }
 
@@ -155,17 +168,23 @@
       let dir = (this.held.right ? 1 : 0) - (this.held.left ? 1 : 0);
       if (K.st === 'aspira') dir = 0;
       if (dir) K.face = dir;
-      const sp = K.mouth ? 38 : 52;
+      const sp = K.mouth ? 38 : K.puff ? 42 : 52;
       if (K.st !== 'golpe') K.vx = dir * sp;
       const nx = Math.max(8, Math.min(LW - 8, K.x + K.vx * dt));
       if (this.gy(nx) >= K.y - 3) K.x = nx; // un escalón alto hay que saltarlo
-      K.vy += (K.mouth ? 380 : 430) * dt; K.y += K.vy * dt;
+      // inflado cae despacio, como en el juego
+      if (K.puff) { K.vy = Math.min(K.vy + 260 * dt, 48); } else K.vy += (K.mouth ? 380 : 430) * dt;
+      K.y += K.vy * dt;
+      if (K.y < TECHO) { K.y = TECHO; K.vy = Math.max(K.vy, 0); }
       const g = this.gy(K.x);
-      if (K.y >= g) { if (!K.on && K.vy > 60) AUDIO.sfx('land'); K.y = g; K.vy = 0; K.on = true; } else K.on = false;
+      if (K.y >= g) { if (!K.on && K.vy > 60) AUDIO.sfx('land'); K.y = g; K.vy = 0; K.on = true; if (K.puff) this.exhale(); } else K.on = false;
 
+      // sonido de aspirar en bucle mientras se mantiene B (si hay archivo grabado)
+      if (K.st === 'aspira' && !this.inh && AUDIO.hasSfx('inhale')) this.inh = AUDIO.loop('inhale', { vol: 0.8 });
+      if (K.st !== 'aspira' && this.inh) { this.inh.stop(); this.inh = null; }
       // --- aspirar ---
       if (K.st === 'aspira') {
-        if (Math.floor(K.stT * 8) !== Math.floor((K.stT - dt) * 8)) { AUDIO.sfx('inhale'); this.fx.push({ k: 'wind', x: K.x + K.face * (14 + Math.random() * 22), y: K.y - 6 - Math.random() * 12, t: 0, face: K.face }); }
+        if (Math.floor(K.stT * 8) !== Math.floor((K.stT - dt) * 8)) { if (!AUDIO.hasSfx('inhale')) AUDIO.sfx('inhale'); this.fx.push({ k: 'wind', x: K.x + K.face * (14 + Math.random() * 22), y: K.y - 6 - Math.random() * 12, t: 0, face: K.face }); }
         const grab = (t, ty) => { const dx = (t.x - K.x) * K.face, dy = Math.abs(ty - (K.y - 10)); return dx > 0 && dx < 44 && dy < 20; };
         for (const wd of this.waddles) if (wd.alive && (wd.pull || grab(wd, K.y - 8))) {
           wd.pull = true; wd.x += (K.x - wd.x) * Math.min(1, dt * 6);
@@ -196,7 +215,7 @@
         wd.x += wd.dir * 18 * dt;
         if (Math.abs(wd.x - wd.home) > 32 || this.gy(wd.x + wd.dir * 6) < this.gy(wd.x) - 3) wd.dir *= -1;
         if (K.inv <= 0 && Math.abs(wd.x - K.x) < 12 && Math.abs(this.gy(wd.x) - K.y) < 14) {
-          K.hp = Math.max(1, K.hp - 1); K.inv = 1.2; K.st = 'golpe'; K.stT = 0; K.vx = (K.x < wd.x ? -1 : 1) * 70; K.vy = -90; K.on = false; AUDIO.sfx('hit');
+          K.hp = Math.max(1, K.hp - 1); K.inv = 1.2; K.puff = false; K.st = 'golpe'; K.stT = 0; K.vx = (K.x < wd.x ? -1 : 1) * 70; K.vy = -90; K.on = false; AUDIO.sfx('hit');
           if (K.mouth === 'waddle') K.mouth = null;
         }
       }
@@ -253,13 +272,14 @@
         if (K.st === 'golpe') { a = 'golpe'; n = 0; }
         else if (K.st === 'aspira') { a = 'aspirar'; n = Math.min(2, Math.floor(K.stT * 10)); }
         else if (K.st === 'escupe') { a = 'escupir'; n = Math.floor(K.stT * 8); }
+        else if (K.puff) { a = 'flotar'; n = E.t * 10; }
         else if (K.mouth) { a = K.vx ? 'llenoAndar' : 'lleno'; n = K.vx ? E.t * 8 : Math.floor(E.t * 2); }
         else if (!K.on) { a = K.vy < 0 ? 'salto' : 'caer'; n = 0; }
         else if (K.vx) { a = 'andar'; n = E.t * 9; }
         SPR.frame(c, 'kirby', a, n, Math.round(K.x - cam), Math.round(K.y) + 1, K.face < 0);
       }
       // estrellas escupidas
-      for (const s of this.stars) { DRAW.poly(c, DRAW.starPts(s.x - cam, s.y, 6, 2.6, E.t * 12), '#4a2000'); DRAW.poly(c, DRAW.starPts(s.x - cam, s.y, 5, 2.2, E.t * 12), '#ffe040'); }
+      for (const s of this.stars) if (s.aire) { const r = 3 + (0.35 - s.life) * 10; c.globalAlpha = Math.max(0, s.life / 0.35); DRAW.circle(c, s.x - cam, s.y, r, '#ffffff'); DRAW.circle(c, s.x - cam - s.vx / 110 * 2, s.y, r - 1.5, '#c8f0ff'); c.globalAlpha = 1; } else { DRAW.poly(c, DRAW.starPts(s.x - cam, s.y, 6, 2.6, E.t * 12), '#4a2000'); DRAW.poly(c, DRAW.starPts(s.x - cam, s.y, 5, 2.2, E.t * 12), '#ffe040'); }
       // efectos
       for (const f of this.fx) {
         if (f.t < 0) continue;
@@ -300,8 +320,8 @@
         if (k === 'left') FONT.draw(c, '◄', p.x - 1, y, '#ffffff', { align: 'center', scale: 2 });
         if (k === 'right') FONT.draw(c, '►', p.x + 1, y, '#ffffff', { align: 'center', scale: 2 });
         if (k === 'A' || k === 'B') FONT.draw(c, k, p.x, y - 6, '#ffffff', { align: 'center', scale: 2 });
-        if (k === 'A') FONT.draw(c, 'saltar', p.x, p.y + p.r + 6, '#ffffff', { align: 'center', outline: NAVY });
-        if (k === 'B') FONT.draw(c, this.K.mouth === 'waddle' ? 'escupir' : 'aspirar', p.x, p.y + p.r + 4, '#ffffff', { align: 'center', outline: NAVY });
+        if (k === 'A') FONT.draw(c, this.K.on ? 'saltar' : 'volar', p.x, p.y + p.r + 6, '#ffffff', { align: 'center', outline: NAVY });
+        if (k === 'B') FONT.draw(c, this.K.puff ? 'bufar' : this.K.mouth === 'waddle' ? 'escupir' : 'aspirar', p.x, p.y + p.r + 4, '#ffffff', { align: 'center', outline: NAVY });
       }
     }
   }

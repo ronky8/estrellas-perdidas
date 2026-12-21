@@ -1,6 +1,6 @@
 // Funciona sin conexión: guarda todos los archivos la primera vez.
 // Sube VERSION cada vez que cambies algo para que el móvil descargue lo nuevo.
-const VERSION = 'ep-4';
+const VERSION = 'ep-5';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'js/config.js', 'js/font.js', 'js/audio.js', 'js/engine.js', 'js/sprites.js', 'js/ui.js', 'js/scenes.js', 'js/main.js',
@@ -9,10 +9,11 @@ const FILES = [
   'assets/luigi/casa.png', 'assets/luigi/luigi.png', 'assets/luigi/boo.png', 'assets/luigi/gadd.png',
   'assets/mariokart/circuito.png', 'assets/mariokart/fondo.png', 'assets/mariokart/yoshi.png', 'assets/mariokart/lakitu.png', 'assets/mariokart/objetos.png',
   'assets/zelda/link.png', 'assets/zelda/casa.png', 'assets/zelda/cofre.png',
-  'assets/pokemon/fondo.png', 'assets/pokemon/meowth.png', 'assets/pokemon/may.png', 'assets/pokemon/ball.png',
+  'assets/pokemon/fondo.png', 'assets/pokemon/meowth.png', 'assets/pokemon/umbreon-espalda.png', 'assets/pokemon/may.png', 'assets/pokemon/ball.png',
   'assets/intro/estela.png', 'assets/intro/canela.png',
   'assets/kirby/kirby.png', 'assets/kirby/waddle.png', 'assets/kirby/suelo.png', 'assets/kirby/fondo.png',
   'assets/musica/plaza.mp3', 'assets/musica/espacio.mp3', 'assets/musica/observatorio.mp3', 'assets/musica/kirby.mp3', 'assets/musica/pokemon.mp3', 'assets/musica/zelda.mp3', 'assets/musica/mariokart.mp3', 'assets/musica/luigi.mp3', 'assets/musica/bowser.mp3', 'assets/musica/final.mp3', 'assets/musica/fragmento.mp3', 'assets/musica/gran-estrella.mp3', 'assets/musica/pokemon-victoria.mp3', 'assets/musica/mariokart-victoria.mp3', 'assets/musica/mariokart-estrella.mp3', 'assets/musica/luigi-victoria.mp3', 'assets/musica/bowser-victoria.mp3',
+  'assets/sonidos/kirby-salto.mp3', 'assets/sonidos/kirby-aspira.mp3', 'assets/sonidos/kirby-bufa.mp3', 'assets/sonidos/kirby-vola.mp3', 'assets/sonidos/kirby-escupe.mp3', 'assets/sonidos/mk-cuenta.mp3', 'assets/sonidos/mk-sortida.mp3', 'assets/sonidos/mk-ruleta.mp3', 'assets/sonidos/mk-turbo.mp3', 'assets/sonidos/mk-trompo.mp3', 'assets/sonidos/mk-raig.mp3', 'assets/sonidos/mk-motor.wav', 'assets/sonidos/boo-riu.mp3', 'assets/sonidos/llanterna.mp3', 'assets/sonidos/poltergust.mp3', 'assets/sonidos/bowser-rugit.mp3',
   'icons/icon-192.png', 'icons/icon-512.png'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

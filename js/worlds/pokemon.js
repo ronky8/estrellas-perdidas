@@ -1,5 +1,6 @@
-// Mundo 2: Ruta 1 (estilo Pokémon Rubí/Zafiro, GBA). Combate contra un Pokémon salvaje misterioso:
-// hay que adivinar quién es (LUCHAR → ¿QUIÉN ES?), lanzarle una Poké Ball desde la MOCHILA y leer el Pokédex.
+// Mundo 2: Ruta 1 (estilo Pokémon Rubí/Zafiro, GBA). Combate de juego entre la KIRA (Umbreon, el Pokémon de Judit)
+// y la NALA (un Meowth salvaje), como cuando se pelean en casa: los ataques casi no hacen daño y nadie se debilita.
+// Cuando la Nala se cansa de jugar (tras unos ataques o unas chuches), Judit le lanza la Poké Ball y lee el Pokédex.
 // El campo de batalla va a 1 píxel GBA = 1 píxel virtual (como en la consola), estirado en vertical para el móvil.
 (function () {
   const E = ENGINE;
@@ -8,6 +9,11 @@
 
   // Colores de Rubí/Zafiro
   const C = { ink: '#404048', shadow: '#d0d0c8', boxFill: '#f8f8f8', boxEdge: '#506070', txtFill: '#285868', txtEdge: '#d86040', white: '#ffffff', hpG: '#58d080', hpY: '#f8c030', hpR: '#f05838' };
+
+  // Reglas del combate de juego
+  const CANSADA = 0.3;      // la Nala se deja atrapar con la vida por debajo de esto
+  const KIRA_MIN = 0.55;    // la Kira nunca baja de aquí
+  const BALLS = 5, CHUCHES = 3;
 
   function txtBox(c, x, y, w, h) {
     DRAW.rrect(c, x, y, w, h, 6, '#282830');
@@ -29,12 +35,12 @@
     DRAW.rrect(c, x + 2, y + 2, 108, 3, 2, '#ffffff');
     FONT.draw(c, name, x + 8, y + 3, C.ink, { shadow: C.shadow });
     FONT.draw(c, lvl, x + 104, y + 3, C.ink, { shadow: C.shadow, align: 'right' });
-    if (sub) { FONT.draw(c, sub, x + 8, y + 17, C.ink, { shadow: C.shadow }); return; }
     DRAW.rrect(c, x + 24, y + 19, 82, 8, 3, '#404850');
     FONT.draw(c, 'PS', x + 9, y + 17, '#f8b830', { shadow: '#904010' });
     c.fillStyle = '#506068'; c.fillRect(x + 32, y + 21, 72, 4);
     c.fillStyle = frac > 0.5 ? C.hpG : frac > 0.2 ? C.hpY : C.hpR; c.fillRect(x + 32, y + 21, Math.round(72 * frac), 4);
     c.fillStyle = '#ffffff'; c.globalAlpha = 0.5; c.fillRect(x + 32, y + 21, Math.round(72 * frac), 1); c.globalAlpha = 1;
+    if (sub) FONT.draw(c, sub, x + 104, y + 36, '#ffffff', { shadow: '#283030', align: 'right' });
   }
 
   const SKIN = {
@@ -53,26 +59,31 @@
     key: '#f8f8f8', keyDown: '#f8d0a0', keyEdge: '#506070', keyInk: '#404048', ok: '#e05840', okInk: '#ffffff', slot: '#e8e8f0', slotInk: '#404048'
   };
 
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
   class PokemonWorld {
     constructor(i, opt = {}) {
       this.i = i; this.f = CONFIG.fases[i]; this.tx = this.f.textos || {};
-      this.t = 0; this.known = false; this.caught = false;
-      this.st = 'intro'; this.stT = 0; this.queue = []; this.menu = null;
-      this.reveal = 0; this.shakeN = 0; this.flash = 0; this.mayF = 0;
-      this.ball = null; this.enemyVis = 1; this.slide = 0;
+      this.t = 0; this.caught = false;
+      this.st = 'intro'; this.stT = 0; this.queue = []; this.after = null;
+      this.flash = 0; this.mayF = 0; this.ball = null; this.enemyVis = 1; this.slide = 0;
+      this.kiraOut = 0;            // 0: la Kira aún no ha salido · 1: en el campo
+      this.hp = { kira: 1, nala: 1 }; this.hpVis = { kira: 1, nala: 1 };
+      this.balls = BALLS; this.chuches = CHUCHES; this.fallosBall = 0;
+      this.anim = null;            // { who: 'kira'|'nala', t }
       const res = SAVE.data.res || {};
-      if (opt.estado === 'menu') { this.slide = 1; this.st = 'menu'; this.t = 3; }
-      if (opt.estado === 'conocido') { this.slide = 1; this.st = 'menu'; this.t = 3; this.known = true; this.reveal = 1; }
-      if (opt.estado === 'lanzar') { this.slide = 1; this.t = 3; this.known = true; this.reveal = 1; this.st = 'lanzar'; this.stT = 0; }
-      if (opt.estado === 'quien') { this.slide = 1; this.st = 'quien'; this.t = 3; }
-      if (opt.estado === 'dex' || (!opt.estado && res[this.f.id])) { this.st = 'dex'; this.known = this.caught = true; this.reveal = 1; this.dexStart(); }
+      if (opt.estado === 'menu' || opt.estado === 'conocido' || opt.estado === 'quien') { this.slide = 1; this.t = 3; this.kiraOut = 1; this.st = 'menu'; }
+      if (opt.estado === 'cansada') { this.slide = 1; this.t = 3; this.kiraOut = 1; this.hp.nala = this.hpVis.nala = 0.2; this.st = 'menu'; }
+      if (opt.estado === 'lanzar') { this.slide = 1; this.t = 3; this.kiraOut = 1; this.hp.nala = this.hpVis.nala = 0.2; this.throwBall(); }
+      if (opt.estado === 'dex' || (!opt.estado && res[this.f.id])) { this.caught = true; this.dexStart(); }
       this.buttons = [];
       this.build();
     }
+    get cansada() { return this.hp.nala <= CANSADA + 0.001; }
     pista() {
-      if (!this.known) return this.tx.pistaQuien || 'Toca LLUITAR i tria qui creus que és.';
-      if (!this.caught) return this.tx.pistaBall || 'Obre la MOTXILLA i llança la POKé BALL.';
-      return this.f.pista;
+      if (this.caught) return this.f.pista;
+      if (!this.cansada) return this.tx.pistaLluita || 'Toca LLUITAR i tria un atac de la KIRA, o dona-li LLAMINADURES a la NALA perquè es cansi de jugar.';
+      return this.tx.pistaBall || 'La NALA ja està cansada! Toca MOTXILLA i després POKé BALL.';
     }
     enter() { if (this.started) return; this.started = true; AUDIO.playMusic('pokemon'); if (this.st === 'intro') setTimeout(() => AUDIO.sfx('battle'), 50); }
     resize() { this.build(); }
@@ -82,16 +93,20 @@
     build() {
       const w = W(), h = H(), fb = this.fieldBottom(), B = [UI.hintButton(() => showHint(this.pista()))];
       const my = fb + 82, mh = h - my - 10;
+      const grid = (opts, extraBack) => {
+        const rowH = extraBack ? mh / 2 - 22 : mh / 2 - 4;
+        opts.forEach(([l, fn], k) => B.push(this.opt(12 + (k % 2) * ((w - 24) / 2), my + 8 + Math.floor(k / 2) * rowH, (w - 24) / 2, rowH - (extraBack ? 4 : 4), l, fn)));
+        if (extraBack) B.push(this.opt(12, h - 46, w - 24, 32, 'TORNA', () => { this.st = 'menu'; this.build(); }));
+      };
       if (this.st === 'menu') {
-        const opts = [['LLUITAR', () => this.luchar()], ['MOTXILLA', () => this.mochila()], ['POKéMON', () => this.text(this.tx.pokemon || ['Els teus POKéMON són a casa fent la migdiada.'], 'menu')], ['FUGIR', () => this.text(this.tx.huir || ['No pots fugir! Hi ha un fragment d\'estrella en joc.'], 'menu')]];
-        opts.forEach(([l, fn], k) => B.push(this.opt(12 + (k % 2) * ((w - 24) / 2), my + 8 + Math.floor(k / 2) * (mh / 2 - 4), (w - 24) / 2, mh / 2 - 8, l, fn)));
-      } else if (this.st === 'quien') {
-        const names = this.f.opciones || ['PIKACHU', 'MEOWTH', 'EEVEE', 'JIGGLYPUFF'];
-        names.forEach((n, k) => B.push(this.opt(12 + (k % 2) * ((w - 24) / 2), my + 8 + Math.floor(k / 2) * (mh / 2 - 22), (w - 24) / 2, mh / 2 - 26, n, () => this.guess(n))));
-        B.push(this.opt(12, h - 46, w - 24, 32, 'TORNA', () => { this.st = 'menu'; this.build(); }));
+        grid([['LLUITAR', () => { this.st = 'atacs'; this.build(); }], ['MOTXILLA', () => { this.st = 'bolsa'; this.build(); }],
+          ['POKéMON', () => this.text(this.tx.pokemon || ['La KIRA no vol deixar la baralla per res del món!'], 'menu')],
+          ['FUGIR', () => this.text(this.tx.huir || ['No pots fugir! Hi ha un fragment d\'estrella en joc.'], 'menu')]]);
+      } else if (this.st === 'atacs') {
+        grid(this.atacsKira().map(a => [a.nom, () => this.atacar(a)]), true);
       } else if (this.st === 'bolsa') {
-        B.push(this.opt(12, my + 8, w - 24, 50, 'POKé BALL   x1', () => this.throwBall()));
-        B.push(this.opt(12, my + 66, w - 24, 50, 'LLAMINADURA   x3', () => this.text(this.tx.chuche || ['Nyam! El POKéMON s\'ha cruspit la llaminadura... i ara et mira amb ulls de xai.'], 'menu')));
+        B.push(this.opt(12, my + 8, w - 24, 50, 'POKé BALL   x' + this.balls, () => this.throwBall()));
+        B.push(this.opt(12, my + 66, w - 24, 50, 'LLAMINADURA   x' + this.chuches, () => this.chuche()));
         B.push(this.opt(12, h - 46, w - 24, 32, 'TORNA', () => { this.st = 'menu'; this.build(); }));
       }
       this.buttons = B;
@@ -100,8 +115,9 @@
       const b = UI.button(Math.round(x), Math.round(y), Math.round(w), Math.round(h), label, fn, 'pk');
       b.draw = c => {
         if (b.pressed) DRAW.rrect(c, b.x + 2, b.y + 2, b.w - 4, b.h - 4, 4, '#f8e0b0');
-        const sel = b.pressed || (Math.floor(E.t * 2) % 2 && b === this.buttons[1]);
-        if (b.pressed) FONT.draw(c, '►', b.x + 2, b.y + b.h / 2 - 7, C.ink); const sc2 = FONT.measure(b.label) * 2 <= b.w - 14 ? 2 : 1; FONT.draw(c, b.label, b.x + 12, b.y + b.h / 2 - (sc2 === 2 ? 7 : 4), C.ink, { shadow: C.shadow, scale: sc2 });
+        if (b.pressed) FONT.draw(c, '►', b.x + 2, b.y + b.h / 2 - 7, C.ink);
+        const sc2 = FONT.measure(b.label) * 2 <= b.w - 14 ? 2 : 1;
+        FONT.draw(c, b.label, b.x + 12, b.y + b.h / 2 - (sc2 === 2 ? 7 : 4), C.ink, { shadow: C.shadow, scale: sc2 });
       };
       return b;
     }
@@ -115,21 +131,56 @@
       AUDIO.sfx('next'); this.queue.shift(); this.chars = 0;
       if (!this.queue.length) { const n = this.after; this.after = null; if (typeof n === 'function') n(); else { this.st = n || 'menu'; this.build(); } }
     }
-    luchar() {
-      if (!this.known) { this.st = 'quien'; this.build(); return; }
-      this.text(this.tx.luchar || ['No, dona, no! A un gatet no se li pega! Millor fes servir una POKé BALL de la MOTXILLA.'], 'menu');
+    // Animación de un ataque (sin textos): al terminar llama a done
+    animar(who, done) { this.st = 'anim'; this.stT = 0; this.anim = { who, done, hit: false }; this.build(); }
+
+    // ---------- combate ----------
+    atacsKira() {
+      return this.tx.atacsKira || [
+        { nom: 'ATAC RÀPID', efecte: ['La NALA ha rebut un copet... i ha fet veure que no li ha fet res.'] },
+        { nom: 'MOSSEGADETA', efecte: ['Ha estat una mossegadeta de mentida. La NALA respon amb un «miau» ofès.'] },
+        { nom: 'COP DE CUA', efecte: ['La cua de la KIRA li ha fet pessigolles al nas de la NALA!'] },
+        { nom: 'MIRADA FIXA', efecte: ['La KIRA mira fixament la NALA... La NALA s\'ha posat nerviosa!'] }
+      ];
     }
-    mochila() { this.st = 'bolsa'; this.build(); }
-    guess(n) {
-      const ok = norm(n) === norm(this.f.correcta || 'MEOWTH');
-      if (!ok) { AUDIO.sfx('error'); this.text((this.tx.fallo || ['No és {x}! El POKéMON salvatge et mira amb cara de «de debò?».']).map(s => s.replace('{x}', n)), 'menu'); return; }
-      this.st = 'revelar'; this.stT = 0; this.build(); AUDIO.sfx('cry');
+    atacsNala() {
+      return this.tx.atacsNala || [
+        { nom: 'ESGARRAPADA', efecte: ['La KIRA ni s\'ha immutat. Té el pèl massa gruixut!'] },
+        { nom: 'BUFEC', efecte: ['«FFFFF!» La KIRA ha abaixat les orelles un moment.'] },
+        { nom: 'COIXINETS', efecte: ['La NALA li ha donat copets amb les potes. Quin mal... que no fa!'] },
+        { nom: 'SALT SORPRESA', efecte: ['La NALA ha saltat des de darrere el sofà. La KIRA s\'ho esperava!'] }
+      ];
+    }
+    atacar(a) {
+      this.text([`La KIRA fa servir ${a.nom}!`], () => this.animar('kira', () => {
+        const pages = (a.efecte || []).slice();
+        if (this.cansada) pages.push(...(this.tx.cansada || ['La NALA està esgotada de tant jugar! Ara és el moment: llança-li una POKé BALL!']));
+        this.text(pages, () => this.tornNala());
+      }));
+    }
+    tornNala() {
+      if (this.cansada) { this.st = 'menu'; this.build(); return; }
+      const a = pick(this.atacsNala());
+      this.text([`La NALA salvatge fa servir ${a.nom}!`], () => this.animar('nala', () => this.text(a.efecte || [], 'menu')));
+    }
+    danyNala() { this.hp.nala = Math.max(CANSADA - 0.08, this.hp.nala - (0.24 + Math.random() * 0.06)); }
+    danyKira() { this.hp.kira = Math.max(KIRA_MIN, this.hp.kira - (0.06 + Math.random() * 0.06)); }
+    chuche() {
+      if (this.chuches <= 0) { this.text(this.tx.sinChuches || ['No et queden llaminadures! La NALA les ha fet desaparèixer totes.'], 'bolsa'); return; }
+      this.chuches--; AUDIO.sfx('swallow');
+      this.hp.nala = Math.max(CANSADA - 0.08, this.hp.nala - 0.26);
+      const pages = (this.tx.chuche || ['Nyam! La NALA s\'ha cruspit la llaminadura de tonyina... i ara et mira amb ulls de xai.']).slice();
+      if (this.cansada) pages.push(...(this.tx.cansada || ['La NALA està esgotada de tant jugar! Ara és el moment: llança-li una POKé BALL!']));
+      this.text(pages, 'menu');
     }
     throwBall() {
-      if (!this.known) { this.text(this.tx.antes || ['Espera! Primer esbrina qui és. Toca LLUITAR i després tria el seu nom.'], 'menu'); return; }
-      this.st = 'lanzar'; this.stT = 0; this.build(); AUDIO.sfx('whoosh');
+      if (this.balls <= 0) { this.text(['No et queden POKé BALLS... però la NALA s\'ha quedat adormida. Aquí en tens una altra!'], () => { this.balls = 1; this.hp.nala = Math.min(this.hp.nala, CANSADA); this.st = 'bolsa'; this.build(); }); return; }
+      this.balls--;
+      // Funciona si la Nala está cansada; tras dos intentos fallidos, también (que nadie se quede atascada)
+      this.exito = this.cansada || this.fallosBall >= 2;
+      this.st = 'lanzar'; this.stT = 0; this.absorbed = false; this.shakeN = 0; this.enemyVis = 1; this.ball = null; this.build(); AUDIO.sfx('whoosh');
     }
-    dexStart() { this.st = 'dex'; this.dexT = 0; this.build(); }
+    dexStart() { this.st = 'dex'; this.dexT = 0; this.dexPage = 0; this.build(); }
     toCode() {
       E.go(new CodeEntry({
         fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escriu el codi de la targeta',
@@ -140,28 +191,49 @@
 
     onUp() {
       if (this.st === 'texto') return this.textTap();
-      if (this.st === 'intro' && this.t > 2.2) { this.text([this.tx.aparece || 'Ha aparegut un POKéMON salvatge!'].concat(this.tx.pistas || []), 'menu'); }
+      if (this.st === 'intro' && this.t > 2.2) {
+        this.text([this.tx.aparece || 'La NALA salvatge vol jugar!'].concat(this.tx.envia || ['Endavant, KIRA!']), () => { this.st = 'envio'; this.stT = 0; this.build(); AUDIO.sfx('whoosh'); });
+      }
       if (this.st === 'dex' && this.dexT > 0.8) { this.dexPage = (this.dexPage || 0) + 1; AUDIO.sfx('next'); if (this.dexPage >= (this.tx.pokedex || ['']).length) this.toCode(); }
     }
 
     update(dt) {
       this.t += dt; this.stT += dt;
+      for (const k of ['kira', 'nala']) { const d = this.hp[k] - this.hpVis[k]; this.hpVis[k] += Math.sign(d) * Math.min(Math.abs(d), dt * 0.6); }
       if (this.st === 'texto') { const cur = this.queue[0] || ''; const b = Math.floor(this.chars); this.chars = Math.min(cur.length, this.chars + dt * 40); if (Math.floor(this.chars) > b && b % 2 === 0) AUDIO.voice(cur[b], 'beep'); }
-      if (this.st === 'intro') { this.slide = Math.max(0, Math.min(1, (this.t - 1.3) / 0.8)); }
-      if (this.st === 'revelar') { this.reveal = Math.min(1, this.stT / 1.2); if (this.stT > 1.6) { this.known = true; this.text(this.tx.acierto || ['És MEOWTH!'], 'menu'); } }
-      if (this.st === 'lanzar') {
+      if (this.st === 'intro') { this.slide = Math.max(0, Math.min(1, (this.t - 1.3) / 0.8)); if (this.t > 2.1 && !this.criT) { this.criT = 1; AUDIO.sfx('cry'); } }
+      // Judit lanza la Poké Ball y sale la Kira
+      if (this.st === 'envio') {
         const t = this.stT;
         this.mayF = t < 0.15 ? 1 : t < 0.3 ? 2 : t < 0.6 ? 3 : 0;
-        if (t > 0.3 && t < 1.0) { const k = (t - 0.3) / 0.7; this.ball = { k, open: 0 }; }
-        if (t > 1.0 && !this.absorbed) { this.absorbed = true; this.flash = 0.4; AUDIO.sfx('absorb'); }
-        if (t > 1.0) this.enemyVis = Math.max(0, 1 - (t - 1.0) / 0.4);
-        if (t > 1.0 && t < 1.4) this.ball = { k: 1, open: 1 };
-        if (t > 1.4) this.ball = { k: 1, open: 0, drop: Math.min(1, (t - 1.4) / 0.35) };
-        for (let s = 0; s < 3; s++) { const ts = 2.0 + s * 0.8; if (t > ts && this.shakeN === s) { this.shakeN++; AUDIO.sfx('shake'); } }
-        if (t > 4.6 && !this.caught) {
+        if (t > 0.75 && !this.kiraFlash) { this.kiraFlash = true; this.flash = 0.4; AUDIO.sfx('poof'); }
+        this.kiraOut = Math.max(0, Math.min(1, (t - 0.75) / 0.3));
+        if (t > 1.15 && !this.kiraCry) { this.kiraCry = true; AUDIO.sfx('cryKira'); }
+        if (t > 1.7) { this.st = 'menu'; this.build(); }
+      }
+      if (this.st === 'anim') {
+        const A = this.anim, t = this.stT;
+        if (t > 0.3 && !A.hit) { A.hit = true; AUDIO.sfx(A.who === 'kira' ? 'hit' : 'scratch'); if (A.who === 'kira') this.danyNala(); else this.danyKira(); }
+        if (t > 1.1) { this.anim = null; A.done(); }
+      }
+      if (this.st === 'lanzar') {
+        const t = this.stT;
+        if (t > 0.1 && t < 0.8) { const k = (t - 0.1) / 0.7; this.ball = { k, open: 0 }; }
+        if (t > 0.8 && !this.absorbed) { this.absorbed = true; this.flash = 0.4; AUDIO.sfx('absorb'); }
+        if (t > 0.8 && t < 2.6) this.enemyVis = Math.max(0, 1 - (t - 0.8) / 0.4);
+        if (t > 0.8 && t < 1.2) this.ball = { k: 1, open: 1 };
+        if (t > 1.2) this.ball = { k: 1, open: 0, drop: Math.min(1, (t - 1.2) / 0.35) };
+        const sacudidas = this.exito ? 3 : 1;
+        for (let s = 0; s < sacudidas; s++) { const ts = 1.8 + s * 0.8; if (t > ts && this.shakeN === s) { this.shakeN++; AUDIO.sfx('shake'); } }
+        if (!this.exito && t > 2.6 && !this.escapada) {
+          this.escapada = true; this.flash = 0.4; this.enemyVis = 1; this.ball = null; this.fallosBall++; AUDIO.sfx('poof');
+          setTimeout(() => AUDIO.sfx('cry'), 250);
+          this.text(this.tx.escapa || ['Oh, no! La NALA ha sortit de la POKé BALL d\'un salt!', 'Encara té ganes de jugar. Cansa-la una mica més!'], () => { this.escapada = false; this.st = 'menu'; this.build(); });
+        }
+        if (this.exito && t > 4.2 && !this.caught) {
           this.caught = true; AUDIO.jingle('pokemon-victoria', 'caught');
           SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
-          this.text(this.tx.atrapado || ['Fet! MEOWTH capturat!'], () => this.dexStart());
+          this.text(this.tx.atrapado || ['Fet! NALA capturada!'], () => this.dexStart());
         }
       }
       if (this.st === 'dex') this.dexT = (this.dexT || 0) + dt;
@@ -183,69 +255,77 @@
       FONT.draw(c, (this.f.mundo || 'RUTA 1').toUpperCase(), 56, 41, '#ffffff', { align: 'center', shadow: '#584028' });
       this.enemyAt = [x0 + 178, top + 56]; this.mayAt = [x0 + 56, fb];
     }
+    // Desplazamiento y parpadeo de cada Pokémon durante un ataque
+    pose(who) {
+      const A = this.anim; if (!A || this.st !== 'anim') return { dx: 0, dy: 0, show: true };
+      const t = this.stT, dir = who === 'kira' ? 1 : -1;
+      if (A.who === who) { const k = t < 0.15 ? t / 0.15 : t < 0.35 ? 1 - (t - 0.15) / 0.2 : 0; return { dx: Math.round(dir * 14 * k), dy: Math.round(-dir * 8 * k), show: true }; }
+      return { dx: t > 0.3 && t < 0.5 ? (Math.floor(t * 40) % 2 ? 2 : -2) : 0, dy: 0, show: !(t > 0.3 && t < 0.8 && Math.floor(t * 16) % 2) };
+    }
     draw(c) {
       const w = W(), h = H(), fb = this.fieldBottom();
       if (this.st === 'dex') return this.drawDex(c);
       this.drawField(c);
-      // transición de entrada: destellos y barras
       const it = this.t;
       const sl = this.slide, ease = 1 - Math.pow(1 - sl, 2);
-      // rival
+      // Nala (Meowth salvaje)
       const m = E.img.pkMeowth;
       if (m && this.enemyAt && this.enemyVis > 0) {
-        const [ex, ey] = this.enemyAt, x = Math.round(ex - m.width / 2 - (1 - ease) * 220), y = ey - m.height + 4;
+        const [ex, ey] = this.enemyAt, p = this.pose('nala');
+        const x = Math.round(ex - m.width / 2 - (1 - ease) * 220) + p.dx, y = ey - m.height + 4 + p.dy;
         if (this.enemyVis < 1) { const s = this.enemyVis; c.save(); c.globalAlpha = 0.4 + s * 0.6; c.drawImage(m, Math.round(ex - m.width * s / 2), Math.round(ey - m.height * s), Math.max(1, Math.round(m.width * s)), Math.max(1, Math.round(m.height * s))); c.restore(); }
-        else if (this.reveal >= 1) c.drawImage(m, x, y);
-        else this.silhouette(c, m, x, y, this.reveal);
+        else if (p.show) c.drawImage(m, x, y);
       }
-      // Judit (May de espaldas)
+      // Judit (May de espaldas) hasta que sale la Kira; luego se va por la izquierda
       const may = E.img.pkMay;
-      if (may && this.mayAt) { const [mx, my] = this.mayAt; c.drawImage(may, this.mayF * 64, 0, 64, 48, Math.round(mx - 32 + (1 - ease) * 240), my - 48, 64, 48); }
+      if (may && this.mayAt && this.kiraOut < 1) {
+        const [mx, my] = this.mayAt, sale = this.st === 'envio' ? Math.max(0, (this.stT - 0.5) / 0.5) : 0;
+        c.drawImage(may, this.mayF * 64, 0, 64, 48, Math.round(mx - 32 + (1 - ease) * 240 - sale * 120), my - 48, 64, 48);
+      }
+      // Kira (Umbreon de espaldas)
+      const k = E.img.pkUmbreon;
+      if (k && this.mayAt && this.kiraOut > 0) {
+        const [kx, ky] = this.mayAt, p = this.pose('kira'), s = this.kiraOut;
+        if (p.show) c.drawImage(k, Math.round(kx - k.width * s / 2) + p.dx, Math.round(ky - k.height * s) + p.dy, Math.max(1, Math.round(k.width * s)), Math.max(1, Math.round(k.height * s)));
+      }
       // Poké Ball en vuelo / temblando
       if (this.ball && this.enemyAt) this.drawBall(c);
       // cuadros de vida
-      if (sl >= 1 && this.enemyVis > 0) hpBox(c, 8, 104, this.known ? 'MEOWTH' : '???', 'Nv5', 1);
-      if (sl >= 1) hpBox(c, w - 120, fb - 50, CONFIG.nombre.toUpperCase(), '♥', 1, 'POKé BALL x' + (this.ball ? 0 : 1));
+      if (sl >= 1 && this.enemyVis > 0) hpBox(c, 8, 104, 'NALA♀', 'Nv5', this.hpVis.nala);
+      if (sl >= 1 && this.kiraOut >= 1) hpBox(c, w - 120, fb - 50, 'KIRA♀', 'Nv5', this.hpVis.kira);
       if (this.flash > 0) { c.globalAlpha = this.flash / 0.4; c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, fb); c.globalAlpha = 1; }
       // zona de texto y menús
       c.fillStyle = '#383840'; c.fillRect(0, fb, w, h - fb);
-      const big = !['menu', 'quien', 'bolsa'].includes(this.st), bh = big ? h - fb - 8 : 72, ts = big ? 2 : 1, lh = big ? 26 : 13;
+      const menus = ['menu', 'atacs', 'bolsa'], big = !menus.includes(this.st), bh = big ? h - fb - 8 : 72, ts = big ? 2 : 1, lh = big ? 26 : 13;
       txtBox(c, 4, fb + 4, w - 8, bh);
-      const name = CONFIG.nombre.toUpperCase();
       let line = '';
       if (this.st === 'texto') line = (this.queue[0] || '').slice(0, Math.floor(this.chars));
-      else if (this.st === 'menu') line = (this.tx.pregunta || 'Què hauria de fer {n}?').replace('{n}', name);
-      else if (this.st === 'quien') line = this.tx.preguntaQuien || 'Qui és aquest POKéMON?';
+      else if (this.st === 'menu') line = this.tx.pregunta || 'Què hauria de fer la KIRA?';
+      else if (this.st === 'atacs') line = 'Quin atac farà servir la KIRA?';
       else if (this.st === 'bolsa') line = 'Què vols fer servir?';
-      else if (this.st === 'lanzar') line = (this.tx.lanza || '{n} ha llançat una POKé BALL!').replace('{n}', name);
-      else if (this.st === 'intro' && it > 2.2) line = '';
+      else if (this.st === 'lanzar') line = (this.tx.lanza || '{n} ha llançat una POKé BALL!').replace('{n}', CONFIG.nombre.toUpperCase());
       // el texto se parte con el ancho final para que no salte de línea mientras se escribe
       const full = this.st === 'texto' ? (this.queue[0] || '') : line;
       let left = line.length;
-      FONT.wrap(full, (w - 36) / ts).slice(0, 8).forEach((l, k) => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; say(c, s, 16, fb + 16 + k * lh, C.white, '#204048', ts); });
+      FONT.wrap(full, (w - 36) / ts).slice(0, 8).forEach((l, k2) => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; say(c, s, 16, fb + 16 + k2 * lh, C.white, '#204048', ts); });
       if (this.st === 'texto' && this.chars >= full.length) FONT.draw(c, '▼', w - 30, fb + bh - 26 + (Math.floor(E.t * 4) % 2), '#f86040', { scale: 2 });
       if (this.st === 'intro' && it > 2.2 && Math.floor(E.t * 2) % 2) say(c, 'Toca per continuar', 16, fb + 16, C.white, '#204048', 2);
-      if (['menu', 'quien', 'bolsa'].includes(this.st)) menuBox(c, 6, fb + 82, w - 12, h - fb - 88);
+      if (menus.includes(this.st)) menuBox(c, 6, fb + 82, w - 12, h - fb - 88);
       for (const b of this.buttons) b.draw ? b.draw(c) : UI.drawButton(c, b);
       // entrada de combate (destellos + barras horizontales que se cierran y se abren)
       if (it < 1.3) {
         if (it < 0.5) { if (Math.floor(it * 10) % 2) { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); } }
-        else { const k = it < 0.9 ? (it - 0.5) / 0.4 : 1 - (it - 0.9) / 0.4; c.fillStyle = '#000'; for (let y = 0; y < h; y += 16) { const bw = Math.round(w * k); if ((y / 16) % 2) c.fillRect(0, y, bw, 16); else c.fillRect(w - bw, y, bw, 16); } }
+        else { const kk = it < 0.9 ? (it - 0.5) / 0.4 : 1 - (it - 0.9) / 0.4; c.fillStyle = '#000'; for (let y = 0; y < h; y += 16) { const bw = Math.round(w * kk); if ((y / 16) % 2) c.fillRect(0, y, bw, 16); else c.fillRect(w - bw, y, bw, 16); } }
       }
-    }
-    silhouette(c, m, x, y, k) {
-      if (!this._sil) { const cv = document.createElement('canvas'); cv.width = m.width; cv.height = m.height; const g = cv.getContext('2d'); g.drawImage(m, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#202030'; g.fillRect(0, 0, m.width, m.height); this._sil = cv; }
-      c.drawImage(this._sil, x, y);
-      if (k > 0) { c.save(); c.globalAlpha = k; c.drawImage(m, x, y); c.restore(); if (k < 1) for (let a = 0; a < 5; a++) DRAW.sparkle(c, x + m.width / 2 + Math.cos(a + k * 6) * 30 * k, y + m.height / 2 + Math.sin(a + k * 6) * 24 * k, 2, '#fff8a0'); }
     }
     drawBall(c) {
       const im = E.img.pkBall; if (!im) return;
-      const [ex, ey] = this.enemyAt, [mx, my] = this.mayAt, b = this.ball;
+      const [ex, ey] = this.enemyAt, mx = 0, my = this.fieldBottom() - 20, b = this.ball;
       let x, y, f = b.open ? 2 : 0;
       if (b.k < 1) { x = mx + (ex - mx) * b.k; y = my - 40 + (ey - 30 - (my - 40)) * b.k - Math.sin(b.k * Math.PI) * 60; }
       else { x = ex; y = ey - 30 + (b.drop || 0) * 22; }
       let rot = 0;
-      if (b.k >= 1 && !b.open && this.st === 'lanzar') { const t = this.stT; for (let s = 0; s < 3; s++) { const ts = 2.0 + s * 0.8; if (t > ts && t < ts + 0.35) rot = Math.sin((t - ts) / 0.35 * Math.PI * 2) * 0.5; } }
+      if (b.k >= 1 && !b.open && this.st === 'lanzar') { const t = this.stT; for (let s = 0; s < 3; s++) { const ts = 1.8 + s * 0.8; if (t > ts && t < ts + 0.35) rot = Math.sin((t - ts) / 0.35 * Math.PI * 2) * 0.5; } }
       c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(rot); c.drawImage(im, f * 16, 0, 16, 16, -8, -8, 16, 16); c.restore();
       if (this.caught) for (let a = 0; a < 3; a++) DRAW.sparkle(c, x - 10 + a * 10, y - 14 - (Math.floor(E.t * 4) + a) % 3 * 2, 2, '#fff8a0');
     }
@@ -259,7 +339,7 @@
       DRAW.rrect(c, 24, 50, w - 48, 150, 6, '#d8e8d0'); DRAW.rrect(c, 26, 52, w - 52, 146, 5, '#f0f8e8');
       c.fillStyle = '#e0f0d8'; for (let y = 56; y < 196; y += 6) c.fillRect(28, y, w - 56, 1);
       if (m) { c.save(); c.imageSmoothingEnabled = false; const bob = Math.floor(E.t * 2) % 2; c.drawImage(m, Math.round(w / 2 - m.width * 1.5), 190 - m.height * 3 - bob, m.width * 3, m.height * 3); c.restore(); }
-      const info = this.tx.dexInfo || ['Nº 052', 'MEOWTH', 'POKéMON Gat', 'ALÇ. 0,4 m', 'PES 4,2 kg'];
+      const info = this.tx.dexInfo || ['Núm. 052', 'NALA', 'POKéMON Gat', 'ALÇ. 0,4 m', 'PES 4,2 kg'];
       FONT.draw(c, info[0] + '  ' + info[1], w / 2, 210, '#404048', { shadow: '#d0c8b0', scale: 2, align: 'center' });
       FONT.draw(c, info[2], w / 2, 238, '#c03028', { align: 'center' });
       FONT.draw(c, info.slice(3).join('    '), w / 2, 254, '#404048', { shadow: '#d0c8b0', align: 'center' });

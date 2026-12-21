@@ -176,6 +176,13 @@
       this.t += dt; this.stT += dt;
       if (this.textOn) { const cur = this.queue[0] || ''; const b = Math.floor(this.chars); this.chars = Math.min(cur.length, this.chars + dt * 40); if (Math.floor(this.chars) > b && b % 2 === 0) AUDIO.voice(cur[b], 'beep'); }
       const K = this.K;
+      // Motor del kart (grabación de Mario Kart Wii): suena más agudo cuanto más corre
+      const conMotor = this.st === 'cuenta' || this.st === 'carrera' || this.st === 'meta';
+      if (conMotor && !this.motor && AUDIO.hasSfx('motor')) this.motor = AUDIO.loop('motor', { vol: 0.35, rate: 0.6 });
+      if (this.motor) {
+        if (!conMotor) { this.motor.stop(0.6); this.motor = null; }
+        else { const K = this.K, v = Math.min(1.3, (K.v || 0) / VMAX); this.motor.rate(0.6 + v * 0.75 + (K.turbo > 0 ? 0.15 : 0)); this.motor.vol(this.st === 'meta' ? 0.15 : 0.35); }
+      }
       if (this.st === 'cuenta') {
         const n = Math.floor(this.stT);
         if (n !== this.lastBeep && n >= 1 && n <= 4) { this.lastBeep = n; AUDIO.sfx(n < 4 ? 'mkBeep' : 'mkGo'); }
@@ -221,6 +228,7 @@
       this.st = 'meta'; this.stT = 0; AUDIO.jingle('mariokart-victoria', 'mkMeta');
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.data.mkTiempo = this.tiempo; SAVE.save();
     }
+    exit() { this.motor && this.motor.stop(); this.motor = null; }
     toCode() {
       E.go(new CodeEntry({
         fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escriu el codi de la targeta',
