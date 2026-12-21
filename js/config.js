@@ -280,6 +280,7 @@ window.CONFIG = {
     kirby: 'assets/musica/kirby.mp3',
     pokemon: 'assets/musica/pokemon.mp3',
     zelda: 'assets/musica/zelda.mp3',
+    'zelda-nana': 'assets/musica/zelda-nana.mp3',      // Cançó de bressol de Zelda (sona en tocar-la amb l'ocarina)
     mariokart: 'assets/musica/mariokart.mp3',
     luigi: 'assets/musica/luigi.mp3',
     bowser: 'assets/musica/bowser.mp3',
@@ -307,6 +308,8 @@ window.CONFIG = {
     // Luigi's Mansion
     jiji: 'assets/sonidos/boo-riu.mp3', clic: 'assets/sonidos/llanterna.mp3', aspira: 'assets/sonidos/poltergust.mp3',
     // Mario & Luigi: Bowser's Inside Story (veu d'en Bowser)
-    rugido: 'assets/sonidos/bowser-rugit.mp3'
+    rugido: 'assets/sonidos/bowser-rugit.mp3',
+    // Veu "animalès" de la Canela: 24 síl·labes que es reprodueixen accelerades, com a Animal Crossing
+    animales: 'assets/sonidos/animales.wav'
   }
 };

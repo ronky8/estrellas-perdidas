@@ -146,7 +146,8 @@
       }
       if (n === this.cancion.length) {
         this.bloq = true;
-        setTimeout(() => { AUDIO.sfx('secreto'); this.flash = 0.6; }, 600);
+        // Suena la Cançó de bressol de Zelda de verdad (si no hay archivo, el jingle sintetizado) y luego vuelve la música
+        setTimeout(() => { this.flash = 0.6; AUDIO.jingle('zelda-nana', 'secreto', () => { if (ENGINE.stack.includes(this)) AUDIO.playMusic('zelda'); }); }, 600);
         setTimeout(() => {
           this.bloq = false; this.notas = [];
           this.text(this.tx.cancionOk || ['Has tocat la Cançó de bressol de Zelda!'], () => { this.st = 'abrir'; this.stT = 0; this.build(); AUDIO.sfx('cofre'); });

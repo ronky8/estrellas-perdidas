@@ -163,12 +163,22 @@
   // ---------- Voces "animalés" y de diálogo ----------
   // Cada carácter suena como una sílaba corta; el tono depende de la vocal.
   const VOW = { a: 0, e: 3, i: 7, o: -2, u: -4, á: 1, é: 4, í: 8, ó: -1, ú: -3 };
+  // Posición de cada letra en assets/sonidos/animales.wav (24 sílabas de 0,25 s: a e i o u ba ka da fa ga ja ya la ma na ña pa ku ra sa ta wa sha za)
+  const SIL = { a: 0, e: 1, i: 2, o: 3, u: 4, b: 5, v: 5, c: 6, k: 6, d: 7, f: 8, g: 9, h: 10, j: 10, y: 11, l: 12, m: 13, n: 14, ñ: 15, p: 16, q: 17, r: 18, s: 19, ç: 19, t: 20, w: 21, x: 22, z: 23 };
   function voice(ch, kind = 'canela') {
     if (!ac || muted) return;
     const c = ch.toLowerCase();
-    if (!/[a-záéíóúñü0-9]/.test(c)) return;
+    if (!/[a-zà-öø-ÿ0-9]/.test(c)) return;
     const t = ac.currentTime;
-    if (kind === 'canela') {
+    if (kind === 'canela' && buffers.animales) {
+      // "Animalés" como en Animal Crossing: cada letra es una sílaba grabada, acelerada y aguda
+      let k = c.normalize('NFD')[0];
+      if (!(k in SIL)) k = 'aeiou'[c.charCodeAt(0) % 5];
+      const s = ac.createBufferSource(), g = ac.createGain();
+      s.buffer = buffers.animales; s.playbackRate.value = 2.05 + Math.random() * 0.25;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.005); g.gain.setValueAtTime(0.9, t + 0.05); g.gain.linearRampToValueAtTime(0, t + 0.075);
+      s.connect(g); g.connect(sfxGain); s.start(t, SIL[k] * 0.25, 0.16);
+    } else if (kind === 'canela') {
       const base = 620 * Math.pow(2, ((VOW[c] ?? ((c.charCodeAt(0) * 7) % 9 - 3)) + (Math.random() * 2 - 1)) / 12);
       const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
       o.type = 'square'; o.frequency.setValueAtTime(base * 1.15, t); o.frequency.exponentialRampToValueAtTime(base, t + 0.05);
