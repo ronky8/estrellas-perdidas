@@ -1,0 +1,27 @@
+// Funciona sin conexión: guarda todos los archivos la primera vez.
+// Sube VERSION cada vez que cambies algo para que el móvil descargue lo nuevo.
+const VERSION = 'ep-2';
+const FILES = [
+  './', 'index.html', 'manifest.webmanifest',
+  'js/config.js', 'js/font.js', 'js/audio.js', 'js/engine.js', 'js/sprites.js', 'js/ui.js', 'js/scenes.js', 'js/main.js',
+  'js/worlds/comun.js', 'js/worlds/kirby.js', 'js/worlds/pokemon.js', 'js/worlds/zelda.js', 'js/worlds/mariokart.js', 'js/worlds/luigi.js', 'js/worlds/bowser.js', 'js/final.js',
+  'assets/bowser/fondo.png', 'assets/bowser/mario.png', 'assets/bowser/luigi.png', 'assets/bowser/bowser.png', 'assets/bowser/fuego.png', 'assets/bowser/valoracion.png',
+  'assets/luigi/casa.png', 'assets/luigi/luigi.png', 'assets/luigi/boo.png', 'assets/luigi/gadd.png',
+  'assets/mariokart/circuito.png', 'assets/mariokart/fondo.png', 'assets/mariokart/yoshi.png', 'assets/mariokart/lakitu.png', 'assets/mariokart/objetos.png',
+  'assets/zelda/link.png', 'assets/zelda/casa.png', 'assets/zelda/cofre.png',
+  'assets/pokemon/fondo.png', 'assets/pokemon/meowth.png', 'assets/pokemon/may.png', 'assets/pokemon/ball.png',
+  'assets/intro/estela.png', 'assets/intro/canela.png',
+  'assets/kirby/kirby.png', 'assets/kirby/waddle.png', 'assets/kirby/suelo.png', 'assets/kirby/fondo.png',
+  'icons/icon-192.png', 'icons/icon-512.png'
+];
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(res => {
+    if (res.ok && new URL(e.request.url).origin === location.origin) { const cp = res.clone(); caches.open(VERSION).then(c => c.put(e.request, cp)); }
+    return res;
+  })));
+});

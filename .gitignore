@@ -1,0 +1,7 @@
+# Solo se publica el juego. Esto se queda en el ordenador:
+# herramientas, el zip y todo lo que lleva las palabras mágicas o el escondite a la vista.
+tools/
+*.zip
+tarjetas.pdf
+tarjetas.html
+README.md

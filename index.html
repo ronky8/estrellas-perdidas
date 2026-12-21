@@ -2,25 +2,38 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#03041a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Las Estrellas Perdidas</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
   <style>
-    html, body { margin: 0; height: 100%; }
-    body {
-      display: grid; place-items: center; text-align: center;
-      background: #03041a; color: #f4f1ff;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      padding: 1.5rem; box-sizing: border-box;
-    }
-    h1 { font-size: clamp(1.6rem, 6vw, 2.6rem); margin: 0 0 .5rem; }
-    p { margin: 0; color: #b9b4d8; font-size: 1.1rem; }
+    html { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; background: #03041a; overflow: hidden; overscroll-behavior: none; }
+    body { display: flex; align-items: center; justify-content: center; touch-action: none;
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>✨ Muy pronto ✨</h1>
-    <p>Aquí aparecerá algo especial.</p>
-  </main>
+  <canvas id="pantalla" role="img" aria-label="Las Estrellas Perdidas: juego de búsqueda del tesoro"></canvas>
+  <script src="js/config.js"></script>
+  <script src="js/font.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/worlds/comun.js"></script>
+  <script src="js/worlds/kirby.js"></script>
+  <script src="js/worlds/pokemon.js"></script>
+  <script src="js/worlds/zelda.js"></script>
+  <script src="js/worlds/mariokart.js"></script>
+  <script src="js/worlds/luigi.js"></script>
+  <script src="js/worlds/bowser.js"></script>
+  <script src="js/final.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
