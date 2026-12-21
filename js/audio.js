@@ -112,6 +112,10 @@
     mkGo: () => { const t = ac.currentTime; tone(1046.5, t, 0.6, { wave: 'square', vol: 0.15 }); },
     caja: () => seq('C6:1 E6:1 G6:1 C7:2', { bpm: 600, vol: 0.12 }),
     turbo: () => { const t = ac.currentTime; tone(180, t, 0.6, { wave: 'sawtooth', vol: 0.12, slide: 3 }); noise(t, 0.4, 0.08, 1500); },
+    resbala: () => { const t = ac.currentTime; tone(900, t, 0.5, { wave: 'square', vol: 0.1, slide: 0.3 }); noise(t, 0.3, 0.1, 2000); },
+    lanza: () => { const t = ac.currentTime; tone(300, t, 0.15, { wave: 'square', vol: 0.12, slide: 2.5 }); },
+    rayo: () => { const t = ac.currentTime; noise(t, 0.5, 0.25, 3000); tone(1600, t, 0.4, { wave: 'sawtooth', vol: 0.1, slide: 0.2 }); },
+    estrella: () => seq('C6:1 C6:1 C6:1 D6:1 C6:1 C6:1 C6:1 D6:1', { bpm: 600, vol: 0.12, wave: 'square' }),
     mkMeta: () => seq('G5:1 C6:1 E6:1 G6:2 E6:1 G6:4', { bpm: 360, vol: 0.16 }),
     // Luigi
     clic: () => { const t = ac.currentTime; tone(1200, t, 0.03, { wave: 'square', vol: 0.15 }); tone(600, t + 0.05, 0.03, { wave: 'square', vol: 0.12 }); },

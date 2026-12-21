@@ -1,17 +1,20 @@
 // Mundo 6: Castillo de Bowser (combate de Mario & Luigi: Superstar Saga, GBA).
 // Por turnos: Mario salta con A, Luigi con B. Si pulsas justo al caer sobre Bowser, rebota otra vez («¡Genial!»).
 // Cuando Bowser escupe fuego, pulsa el botón del hermano al que apunta para que lo esquive.
-// A prueba de fallos: el botón brilla cuando toca pulsar, y los hermanos nunca bajan de 1 PV.
+// Dificultad: Bowser aguanta más, las ventanas son más justas, el fuego cambia de velocidad y de objetivo,
+// y a media vida escupe dos bolas. Si los dos hermanos caen, se repite el combate con ayuda (sin castigo).
+// Ayuda: tras dos fallos seguidos (o una derrota) el botón vuelve a brillar justo cuando toca pulsar.
 (function () {
   const E = ENGINE;
   const W = () => E.VW, H = () => E.VH;
   const { FragmentGet } = WORLD_KIT;
 
-  const BOWSER_PV = 30, GOLPE = 5, QUEMADURA = 3;
+  const BOWSER_PV = 50, GOLPE = 5, QUEMADURA = 4, HERMANO_PV = 20;
   // Línea de tiempo del salto (segundos)
-  const J = { corre: 0.5, cae: 1.1, rebote: 1.6, vuelta: 0.6, ventana: [0.9, 1.3] };
-  // Línea de tiempo del fuego
-  const F = { sale: 1.1, llega: 2.1, fin: 3.0, ventana: [1.55, 2.08] };
+  const J = { corre: 0.5, cae: 1.1, rebote: 1.6, vuelta: 0.6, ventana: [0.96, 1.2] };
+  // Fuego: cada bola sale a su hora y tarda entre 0,7 y 1,1 s; se esquiva pulsando en los 0,36 s antes de que llegue
+  const F = { sale: 1.1, antes: 0.36, despues: 0.02, tras: 0.9 };
+  const enVentana = (b, t) => t >= b.llega - F.antes && t <= b.llega - F.despues;
 
   function mlBox(c, x, y, w, h) {
     DRAW.rrect(c, x + 3, y + 3, w, h, 8, 'rgba(0,0,0,0.45)');
@@ -26,25 +29,26 @@
     constructor(i, opt = {}) {
       this.i = i; this.f = CONFIG.fases[i]; this.tx = this.f.textos || {};
       this.t = 0; this.queue = []; this.chars = 0; this.textOn = false; this.st = 'intro';
-      this.pv = { bowser: BOWSER_PV, mario: 20, luigi: 20 };
+      this.pv = { bowser: BOWSER_PV, mario: HERMANO_PV, luigi: HERMANO_PV }; this.fallos = 0; this.derrotas = 0;
       this.turno = 'mario'; this.at = null; this.fx = []; this.shake = 0; this.flash = 0; this.objetivo = 'luigi';
       this.buttons = [UI.hintButton(() => showHint(this.pista()))];
-      this.btnEstudio = UI.button(24, 0, 0, 34, this.tx.botonEstudio || '¡Ya estoy en el estudio!', () => this.empezar(), 'star');
+      this.btnEstudio = UI.button(24, 0, 0, 34, this.tx.botonEstudio || 'Ja soc a l\'estudi!', () => this.empezar(), 'star');
       this.btnEstudio.hidden = true; this.buttons.push(this.btnEstudio);
       this.resize();
       const res = SAVE.data.res || {};
       if (opt.estado === 'combate') this.empezar(true);
       else if (opt.estado === 'salto') { this.empezar(true); this.pulsar('mario'); this.at.t = 1.0; this.at.genial = true; }
-      else if (opt.estado === 'fuego') { this.empezar(true); this.turno = 'bowser'; this.at = { quien: 'bowser', obj: 'mario', t: 1.75 }; }
+      else if (opt.estado === 'fuego' || opt.estado === 'doble') { this.empezar(true); this.turno = 'bowser'; if (opt.estado === 'doble') this.pv.bowser = 20; this.ataqueBowser(); this.at.t = this.at.bolas[0].llega - 0.2; this.fallos = 2; }
+      else if (opt.estado === 'derrota') { this.empezar(true); this.pv.mario = 0; this.pv.luigi = 0; this.derrota(); }
       else if (opt.estado === 'auto' || opt.estado === 'ganando') { this.empezar(true); this.auto = true; if (opt.estado === 'ganando') { this.pv.bowser = GOLPE; } }
       else if (opt.estado === 'puerta') { this.st = 'puerta'; this.btnEstudio.hidden = false; }
       else if (opt.estado === 'victoria' || opt.estado === 'resuelto' || (!opt.estado && res[this.f.id])) {
         this.st = 'fin'; this.pv.bowser = 0;
-        this.text(this.tx.resuelto || [{ q: 'Mario', t: '¡Wahoo!' }], () => this.toFragment());
-      } else this.text(this.tx.intro || [{ q: 'Bowser', t: '¡GRUAJAJA!' }], () => { this.st = 'puerta'; this.btnEstudio.hidden = false; });
+        this.text(this.tx.resuelto || [{ q: 'Mario', t: 'Wahoo!' }], () => this.toFragment());
+      } else this.text(this.tx.intro || [{ q: 'Bowser', t: 'GRUAJAJA!' }], () => { this.st = 'puerta'; this.btnEstudio.hidden = false; });
     }
     pista() {
-      if (this.st === 'combate') return this.tx.pistaCombate || 'Cuando le toque a Mario, pulsa A; a Luigi, B. Vuelve a pulsar justo cuando caiga sobre Bowser (el botón brilla) para darle dos veces. Si Bowser escupe fuego, pulsa el botón del hermano al que apunta para que salte.';
+      if (this.st === 'combate') return this.tx.pistaCombate || 'Quan sigui el torn d\'en Mario, prem A; el d\'en Luigi, B. Torna a prémer just quan caigui sobre en Bowser per fer-li dos cops. Quan escupi foc, prem el botó del germà a qui apunta just abans que arribi.';
       return this.f.pista;
     }
     enter() { if (this.started) return; this.started = true; AUDIO.playMusic('bowser'); }
@@ -61,7 +65,7 @@
     }
     empezar(directo) {
       this.btnEstudio.hidden = true; this.st = 'combate'; this.turno = 'mario'; this.at = null;
-      if (!directo) { this.flash = 1; AUDIO.sfx('rugido'); this.text(this.tx.combate || [{ q: 'Bowser', t: '¡A pelear!' }], () => { }); }
+      if (!directo) { this.flash = 1; AUDIO.sfx('rugido'); this.text(this.tx.combate || [{ q: 'Bowser', t: 'A lluitar!' }], () => { }); }
     }
 
     // ---------- textos ----------
@@ -83,13 +87,15 @@
       const a = this.at;
       if (!a) { if (this.turno === k) { this.at = { quien: k, t: 0, genial: false }; AUDIO.sfx('jump'); } return; }
       if (a.quien === k && !a.pulsado && a.t >= J.ventana[0] && a.t <= J.ventana[1]) { a.pulsado = true; a.genial = true; }
-      if (a.quien === 'bowser' && a.obj === k && !a.esquiva && a.t >= F.ventana[0] && a.t <= F.ventana[1]) { a.esquiva = a.t; AUDIO.sfx('jump'); }
+      if (a.quien === 'bowser') { const b = a.bolas.find(b => b.obj === k && !b.esquiva && !b.hecho && enVentana(b, a.t)); if (b) { b.esquiva = a.t; AUDIO.sfx('jump'); } }
     }
+    get ayuda() { return this.fallos >= 2 || this.derrotas > 0; }
+    vivo(k) { return this.pv[k] > 0; }
     ventanaAbierta(k) {
       const a = this.at; if (this.st !== 'combate' || this.textOn) return false;
       if (!a) return this.turno === k;
       if (a.quien === k) return !a.pulsado && a.t >= J.ventana[0] && a.t <= J.ventana[1];
-      if (a.quien === 'bowser') return a.obj === k && !a.esquiva && a.t >= F.ventana[0] && a.t <= F.ventana[1];
+      if (a.quien === 'bowser') return a.bolas.some(b => b.obj === k && !b.esquiva && !b.hecho && enVentana(b, a.t));
       return false;
     }
 
@@ -113,25 +119,52 @@
       const cruza = x => t0 < x && a.t >= x;
       if (a.quien !== 'bowser') {
         const fin = (a.genial ? J.rebote : J.cae) + J.vuelta;
-        if (cruza(J.cae)) { this.golpe(); if (!a.genial) this.rating(0, a.quien); }
-        if (a.genial && cruza(J.rebote)) { this.golpe(); this.rating(1, a.quien); AUDIO.sfx('genial'); }
+        if (cruza(J.cae)) { this.golpe(); if (!a.genial) { this.rating(0, a.quien); this.fallos++; } }
+        if (a.genial && cruza(J.rebote)) { this.golpe(); this.rating(1, a.quien); AUDIO.sfx('genial'); this.fallos = 0; }
         if (this.pv.bowser <= 0 && a.t >= (a.genial ? J.rebote : J.cae) + 0.3) return this.ganar();
-        if (a.t >= fin) { this.at = null; this.turno = a.quien === 'mario' ? 'luigi' : 'bowser'; if (this.turno === 'bowser') this.ataqueBowser(); }
+        if (a.t >= fin) { this.at = null; this.turno = a.quien === 'mario' && this.vivo('luigi') ? 'luigi' : 'bowser'; if (this.turno === 'bowser') this.ataqueBowser(); }
       } else {
         if (cruza(0.05)) AUDIO.sfx('rugido');
-        if (cruza(F.sale)) AUDIO.sfx('fuego');
-        if (cruza(F.llega)) {
-          if (a.esquiva) { this.rating(1, a.obj); AUDIO.sfx('genial'); }
-          else { this.pv[a.obj] = Math.max(1, this.pv[a.obj] - QUEMADURA); this['h' + a.obj] = 0.8; AUDIO.sfx('ay'); this.fx.push({ num: QUEMADURA, x: this.casa[a.obj].x, y: this.casa[a.obj].y - 46, t: 0, malo: true }); this.fallosFuego = (this.fallosFuego || 0) + 1; }
+        for (const b of a.bolas) {
+          if (cruza(b.sale)) AUDIO.sfx('fuego');
+          if (!b.hecho && a.t >= b.llega) {
+            b.hecho = true;
+            if (b.esquiva) { this.rating(1, b.obj); AUDIO.sfx('genial'); this.fallos = 0; }
+            else {
+              this.pv[b.obj] = Math.max(0, this.pv[b.obj] - QUEMADURA); this['h' + b.obj] = 0.8; AUDIO.sfx('ay'); this.fallos++;
+              this.rating(2, b.obj); this.fx.push({ num: QUEMADURA, x: this.casa[b.obj].x, y: this.casa[b.obj].y - 46, t: 0, malo: true });
+            }
+          }
         }
-        if (a.t >= F.fin) { this.at = null; this.turno = 'mario'; }
+        if (a.t >= a.fin) {
+          this.at = null;
+          if (!this.vivo('mario') && !this.vivo('luigi')) return this.derrota();
+          this.turno = this.vivo('mario') ? 'mario' : 'luigi';
+        }
       }
     }
-    ataqueBowser() { this.objetivo = this.objetivo === 'mario' ? 'luigi' : 'mario'; this.at = { quien: 'bowser', obj: this.objetivo, t: 0 }; }
+    ataqueBowser() {
+      const vivos = ['mario', 'luigi'].filter(k => this.vivo(k)), azar = () => vivos[Math.floor(Math.random() * vivos.length)];
+      const dur = () => 0.7 + Math.random() * 0.4, bolas = [];
+      const b1 = { obj: azar(), sale: F.sale }; b1.llega = b1.sale + dur(); bolas.push(b1);
+      // A media vida, Bowser escupe dos bolas seguidas (a cada hermano, si los dos siguen en pie)
+      if (this.pv.bowser <= BOWSER_PV / 2) {
+        const otro = vivos.find(k => k !== b1.obj) || b1.obj, b2 = { obj: otro, sale: F.sale + 0.45 + Math.random() * 0.3 };
+        b2.llega = Math.max(b2.sale + dur(), b1.llega + 0.45); bolas.push(b2);
+      }
+      this.at = { quien: 'bowser', t: 0, bolas, fin: Math.max(...bolas.map(b => b.llega)) + F.tras, sopla: bolas[bolas.length - 1].sale + 0.7 };
+    }
+    derrota() {
+      this.at = null; this.st = 'derrota'; this.derrotas++; AUDIO.sfx('rugido');
+      this.text(this.tx.derrota || [{ q: 'Bowser', t: 'GRUAJAJA! Una altra vegada serà!' }], () => {
+        this.pv.mario = HERMANO_PV; this.pv.luigi = HERMANO_PV; this.pv.bowser = BOWSER_PV; this.fallos = 0;
+        this.st = 'combate'; this.turno = 'mario'; this.flash = 1;
+      });
+    }
     ganar() {
       this.at = null; this.st = 'victoria'; this.vt = 0; AUDIO.stopMusic(0.3); AUDIO.sfx('rugido');
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
-      setTimeout(() => { AUDIO.sfx('star'); this.text(this.tx.victoria || [{ q: 'Bowser', t: '¡Me rindo!' }], () => this.toFragment()); }, 1600);
+      setTimeout(() => { AUDIO.sfx('star'); this.text(this.tx.victoria || [{ q: 'Bowser', t: 'Em rendeixo!' }], () => this.toFragment()); }, 1600);
     }
     toFragment() { E.go(new FragmentGet(this.i), { type: 'star', color: '#fff', dur: 0.8 }); }
 
@@ -140,7 +173,7 @@
       const c = this.casa[k], a = this.at, hurt = this['h' + k] > 0;
       let x = c.x, y = c.y, fr = Math.floor(this.t * 2) % 2, flip = false;
       if (this.st === 'victoria' || this.st === 'fin') fr = 9;
-      if (hurt) fr = 8;
+      if (hurt || !this.vivo(k)) fr = 8;
       if (a && a.quien === k) {
         const objX = this.bx - 30, cabeza = this.suelo - 64;
         const tc = a.t;
@@ -149,7 +182,8 @@
         else if (a.genial && tc < J.rebote) { const k2 = (tc - J.cae) / (J.rebote - J.cae); x = this.bx - 6; y = cabeza - Math.sin(k2 * Math.PI) * 50; fr = 3; }
         else { const t2 = tc - (a.genial ? J.rebote : J.cae), k2 = clamp01(t2 / J.vuelta); x = lerp(this.bx - 6, c.x, k2); y = lerp(cabeza, c.y, k2) - Math.sin(k2 * Math.PI) * 40; fr = k2 >= 1 ? 0 : 3; }
       }
-      if (a && a.quien === 'bowser' && a.obj === k && a.esquiva) { const k2 = clamp01((a.t - a.esquiva) / 0.55); y -= Math.sin(k2 * Math.PI) * 44; if (k2 < 1) fr = 3; }
+      const bo = a && a.quien === 'bowser' && a.bolas.filter(b => b.obj === k && b.esquiva).pop();
+      if (bo) { const k2 = clamp01((a.t - bo.esquiva) / 0.55); y -= Math.sin(k2 * Math.PI) * 44; if (k2 < 1) fr = 3; }
       return { x, y, fr, flip };
     }
 
@@ -168,7 +202,7 @@
       const B = E.img.bwBowser, a = this.at;
       if (B) {
         let fr = Math.floor(this.t * 6) % 7, dy = 0;
-        if (a && a.quien === 'bowser') fr = a.t < 1.0 ? 8 + Math.floor(a.t * 8) % 8 : a.t < 1.8 ? 16 + Math.floor((a.t - 1) * 10) % 8 : Math.floor(this.t * 6) % 7;
+        if (a && a.quien === 'bowser') fr = a.t < 1.0 ? 8 + Math.floor(a.t * 8) % 8 : a.t < a.sopla ? 16 + Math.floor((a.t - 1) * 10) % 8 : Math.floor(this.t * 6) % 7;
         if (this.bHurt > 0) fr = 7;
         if (this.st === 'victoria') { fr = 7; dy = Math.min(10, this.vt * 8); }
         if (this.st !== 'fin') c.drawImage(B, fr * 64, 0, 64, 72, this.bx - 32 + (this.bHurt > 0 ? sx * 2 : 0), this.suelo - 70 + dy, 64, 72);
@@ -177,14 +211,17 @@
       for (const k of ['luigi', 'mario']) {
         const S = E.img[k === 'mario' ? 'bwMario' : 'bwLuigi']; if (!S) continue;
         const p = this.posHermano(k), cw = 30, ch = k === 'mario' ? 40 : 42;
+        if (!this.vivo(k)) c.globalAlpha = 0.5;
         c.drawImage(S, p.fr * cw, 0, cw, ch, Math.round(p.x - cw / 2), Math.round(p.y - ch), cw, ch);
-        if (this.ventanaAbierta(k) && a && Math.floor(this.t * 8) % 2) FONT.draw(c, '!', Math.round(p.x), Math.round(p.y - ch - 12), '#ffe36a', { align: 'center', scale: 2, outline: '#282018' });
+        c.globalAlpha = 1;
+        if (this.ventanaAbierta(k) && this.ayuda && a && Math.floor(this.t * 8) % 2) FONT.draw(c, '!', Math.round(p.x), Math.round(p.y - ch - 12), '#ffe36a', { align: 'center', scale: 2, outline: '#282018' });
       }
       // bola de fuego
-      if (a && a.quien === 'bowser' && a.t >= F.sale) {
-        const FU = E.img.bwFuego, o = this.casa[a.obj], k = (a.t - F.sale) / (F.llega - F.sale);
+      if (a && a.quien === 'bowser') for (const b of a.bolas) {
+        if (a.t < b.sale) continue;
+        const FU = E.img.bwFuego, o = this.casa[b.obj], k = (a.t - b.sale) / (b.llega - b.sale);
         const x0 = this.bx - 30, y0 = this.suelo - 44, x = lerp(x0, o.x, k), y = lerp(y0, o.y - 18, Math.min(1, k));
-        if (FU && (k <= 1 || a.esquiva)) { const ff = Math.floor(this.t * 12) % 3; c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(-1, 1); c.drawImage(FU, ff * 24, 0, 24, 30, -12, -15, 24, 30); c.restore(); }
+        if (FU && (k <= 1 || (b.esquiva && k < 1.6))) { const ff = Math.floor(this.t * 12) % 3; c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(-1, 1); c.drawImage(FU, ff * 24, 0, 24, 30, -12, -15, 24, 30); c.restore(); }
       }
       // valoraciones y números
       const V = E.img.bwValoracion;
@@ -208,7 +245,7 @@
       if (this.st !== 'intro' && this.st !== 'puerta') this.drawPVBowser(c, w - 112, by + 6);
       // marco y cabecera
       c.fillStyle = '#000'; c.fillRect(0, 0, w, by);
-      FONT.draw(c, this.tx.lugarJuego || 'Castillo de Bowser', 10, 9, '#ffb060', { shadow: '#401000' });
+      FONT.draw(c, this.tx.lugarJuego || 'Castell de Bowser', 10, 9, '#ffb060', { shadow: '#401000' });
       // panel de los hermanos
       const py = by + bh + 6;
       this.drawPVHermano(c, 8, py, 'MARIO', this.pv.mario, '#e83030');
@@ -218,7 +255,7 @@
       if (this.textOn) this.drawText(c, ty);
       else if (this.st === 'combate') this.drawAyuda(c, ty);
       else if (this.st === 'puerta') {
-        const ls = FONT.wrap(T(this.tx.puerta || 'Bowser te espera en el ESTUDIO. Ve allí y, cuando estés dentro, pulsa el botón.'), (w - 32) / 2);
+        const ls = FONT.wrap(T(this.tx.puerta || 'En Bowser t\'espera a l\'ESTUDI. Ves-hi i, quan hi siguis, prem el botó.'), (w - 32) / 2);
         mlBox(c, 6, ty, w - 12, 20 + ls.length * 22); ls.forEach((l, k) => FONT.draw(c, l, 16, ty + 10 + k * 22, '#282018', { scale: 2 }));
       }
       if (this.st === 'combate' && !this.textOn) this.drawPads(c);
@@ -255,16 +292,16 @@
     drawAyuda(c, ty) {
       const w = W(), a = this.at;
       let msg;
-      if (!a) msg = this.turno === 'mario' ? (this.tx.turnoMario || '¡Turno de Mario! Pulsa A para saltar sobre Bowser.') : (this.tx.turnoLuigi || '¡Turno de Luigi! Pulsa B para saltar sobre Bowser.');
-      else if (a.quien === 'bowser') msg = a.obj === 'mario' ? (this.tx.fuegoMario || '¡Bowser escupe fuego a Mario! Pulsa A cuando llegue para saltarlo.') : (this.tx.fuegoLuigi || '¡Bowser escupe fuego a Luigi! Pulsa B cuando llegue para saltarlo.');
-      else msg = this.tx.otraVez || '¡Vuelve a pulsar justo al caer sobre Bowser!';
+      if (!a) msg = this.turno === 'mario' ? (this.tx.turnoMario || 'Torn d\'en Mario! Prem A per saltar sobre en Bowser.') : (this.tx.turnoLuigi || 'Torn d\'en Luigi! Prem B per saltar sobre en Bowser.');
+      else if (a.quien === 'bowser') { const b = a.bolas.find(b => !b.hecho) || a.bolas[a.bolas.length - 1]; msg = a.bolas.length > 1 ? (this.tx.fuegoDoble || 'Dues boles! Prem A o B just abans de cada una.') : b.obj === 'mario' ? (this.tx.fuegoMario || 'Foc cap a en Mario! Prem A just abans que arribi.') : (this.tx.fuegoLuigi || 'Foc cap a en Luigi! Prem B just abans que arribi.'); }
+      else msg = this.tx.otraVez || 'Torna a prémer just en caure sobre en Bowser!';
       const ls = FONT.wrap(msg, (w - 32) / 2).slice(0, 3);
       mlBox(c, 6, ty, w - 12, 20 + ls.length * 22);
       ls.forEach((l, k) => FONT.draw(c, l, 16, ty + 10 + k * 22, '#282018', { scale: 2 }));
     }
     drawPads(c) {
       for (const [k, n, L] of [['mario', 0, 'A'], ['luigi', 1, 'B']]) {
-        const p = this.pads[k], on = this.ventanaAbierta(k), down = (this.padT || {})[k] > 0;
+        const p = this.pads[k], on = this.ventanaAbierta(k) && (!this.at || this.ayuda), down = (this.padT || {})[k] > 0;
         const s = Math.floor(Math.min(p.w, p.h) / 28) || 1, sz = 28 * s, cx = Math.round(p.x + p.w / 2), cy = Math.round(p.y + p.h / 2) + (down ? 2 : 0);
         if (on) { const r = sz / 2 + 4 + (Math.floor(this.t * 6) % 2) * 3; c.fillStyle = '#ffe36a'; for (let y = -r; y <= r; y += 2) { const hw = Math.floor(Math.sqrt(r * r - y * y)); c.fillRect(cx - hw, cy + y, hw * 2, 2); } }
         c.globalAlpha = on || this.st !== 'combate' ? 1 : 0.55;
@@ -275,7 +312,7 @@
         c.fillStyle = col[2]; c.fillRect(cx - Math.round(R * 0.55), cy - Math.round(R * 0.6), Math.round(R * 0.3), 4); c.fillRect(cx - Math.round(R * 0.65), cy - Math.round(R * 0.45), 4, Math.round(R * 0.3));
         FONT.draw(c, L, cx + 1, cy - 17, '#ffffff', { align: 'center', scale: 4, outline: '#282018' });
         c.globalAlpha = 1;
-        if (on && this.at) FONT.draw(c, '¡YA!', cx, p.y - 4, '#ffe36a', { align: 'center', scale: 2, outline: '#282018' });
+        if (on && this.at) FONT.draw(c, 'ARA!', cx, p.y - 4, '#ffe36a', { align: 'center', scale: 2, outline: '#282018' });
       }
     }
     drawText(c, ty) {

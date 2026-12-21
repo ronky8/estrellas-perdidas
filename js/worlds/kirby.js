@@ -48,7 +48,7 @@
       c.save(); c.imageSmoothingEnabled = false;
       DRAW.rrect(c, w / 2 - 40, mid + 46, 80, 10, 5, '#3048b0');
       c.drawImage(k, n * 28, 0, 28, 26, Math.round(w / 2 - 56), mid - 52 + bob, 112, 104); c.restore();
-      FONT.draw(c, '¡Poyo!', w / 2 + 50, mid - 62, '#ffffff', { scale: 2, outline: NAVY });
+      FONT.draw(c, 'Poyo!', w / 2 + 50, mid - 62, '#ffffff', { scale: 2, outline: NAVY });
     },
     panel: '#fff8f0', panelEdge: NAVY, ink: '#ffffff', title: '#ffffff', titleOutline: NAVY, msg: '#fff0a0',
     key: '#fff8f0', keyDown: PINK, keyEdge: NAVY, keyInk: NAVY, ok: '#f8d030', okInk: NAVY, slot: '#fde0f0', slotInk: NAVY
@@ -73,27 +73,27 @@
       this.started = false;
     }
     pista() {
-      if (this.estado === 'play' && !this.riddleSeen) return this.tx.pistaJuego || 'Avanza con las flechas hasta el final del camino. Si un Waddle Dee te molesta, aspíralo con B y escúpelo.';
-      if (this.estado === 'play') return this.tx.pistaAcertijo || 'Piensa dónde se usa cada objeto...';
+      if (this.estado === 'play' && !this.riddleSeen) return this.tx.pistaJuego || 'Avança amb les fletxes fins al final del camí. Si un Waddle Dee et molesta, aspira\'l amb B i escup-lo.';
+      if (this.estado === 'play') return this.tx.pistaAcertijo || 'Pensa on es fa servir cada objecte...';
       return this.f.pista;
     }
     enter() {
       AUDIO.playMusic('kirby');
       if (this.started) return; this.started = true;
       this.K.y = this.gy(this.K.x);
-      if (this.estado === 'intro') this.say(this.tx.intro || ['¡Poyo!'], () => { this.estado = 'play'; });
+      if (this.estado === 'intro') this.say(this.tx.intro || ['Poyo!'], () => { this.estado = 'play'; });
       else if (this.estado === 'acertijo') { this.K.x = 560; this.K.y = this.gy(560); this.showRiddle(); }
-      else if (this.estado === 'resuelto') this.say(this.tx.resuelto || this.tx.bien || ['¡Poyo!'], () => this.toCode());
+      else if (this.estado === 'resuelto') this.say(this.tx.resuelto || this.tx.bien || ['Poyo!'], () => this.toCode());
       else if (this.estado === 'play') { }
     }
     say(pages, done) {
       this.box = new UI.TextBox({ theme: 'kirby', name: this.tx.nombre || 'Kirby', pages, onDone: () => { this.box = null; done && done(); } });
       this.held = {}; this.touch = {};
     }
-    showRiddle() { this.riddleSeen = true; this.estado = 'riddle'; this.say([this.tx.acertijo || '¿Qué objeto es?'], () => { this.estado = 'play'; }); }
+    showRiddle() { this.riddleSeen = true; this.estado = 'riddle'; this.say([this.tx.acertijo || 'Quin objecte és?'], () => { this.estado = 'play'; }); }
     toCode() {
       E.go(new CodeEntry({
-        fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escribe el código de la tarjeta',
+        fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escriu el codi de la targeta',
         pista: this.f.pista,
         onOk: () => E.go(new FragmentGet(this.i), { type: 'star', color: '#fff', dur: 0.8 }),
         onBack: () => E.go(new SCENES.Hub(), { type: 'iris', dur: 0.5 })
@@ -184,7 +184,7 @@
         else if (!K.mouth.ok && K.mouthT > 0.7) {
           const o = K.mouth; K.mouth = null; K.st = 'escupe'; K.stT = 0; AUDIO.sfx('spit');
           o.taken = false; o.x = K.x + K.face * 12; o.y = K.y - 10;
-          this.pop(this.tx.mal || '¡Puaj!', K.x, K.y - 30, '#ffe060');
+          this.pop(this.tx.mal || 'Ecs!', K.x, K.y - 30, '#ffe060');
         }
       }
       for (const o of this.objs) if (!o.taken && !o.pull) { o.x += (o.home - o.x) * Math.min(1, dt * 2); const ty = this.gy(o.home) - 30 + Math.sin(E.t * 2 + o.home) * 3; o.y = o.y ? o.y + (ty - o.y) * Math.min(1, dt * 3) : ty; }
@@ -203,7 +203,7 @@
       // --- estrellas escupidas ---
       for (const s of this.stars) {
         s.x += s.vx * dt; s.life -= dt;
-        for (const wd of this.waddles) if (wd.alive && Math.abs(wd.x - s.x) < 10 && Math.abs(this.gy(wd.x) - 8 - s.y) < 12) { wd.alive = false; wd.back = 8; s.life = 0; this.fx.push({ k: 'poof', x: wd.x, y: s.y, t: 0 }); AUDIO.sfx('poof'); this.pop('¡Toma!', wd.x, s.y - 14); }
+        for (const wd of this.waddles) if (wd.alive && Math.abs(wd.x - s.x) < 10 && Math.abs(this.gy(wd.x) - 8 - s.y) < 12) { wd.alive = false; wd.back = 8; s.life = 0; this.fx.push({ k: 'poof', x: wd.x, y: s.y, t: 0 }); AUDIO.sfx('poof'); this.pop('Té!', wd.x, s.y - 14); }
       }
       this.stars = this.stars.filter(s => s.life > 0);
 
@@ -222,7 +222,7 @@
       const K = this.K; K.mouth = null; this.estado = 'win'; AUDIO.sfx('ok');
       for (let k = 0; k < 8; k++) this.fx.push({ k: 'spark', x: K.x + Math.cos(k) * 14, y: K.y - 12 + Math.sin(k) * 14, t: -k * 0.04 });
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
-      setTimeout(() => this.say(this.tx.bien || ['¡Poyo!'], () => this.toCode()), 700);
+      setTimeout(() => this.say(this.tx.bien || ['Poyo!'], () => this.toCode()), 700);
     }
 
     // ---------- dibujo ----------
@@ -288,7 +288,7 @@
       for (const b of this.buttons) b.draw ? b.draw(c) : UI.drawButton(c, b);
       this.box && this.box.draw(c);
     }
-    nombreObj(n) { return ((this.tx.nombres || {})[n]) || { sarten: 'Sartén', almohada: 'Almohada', cepillo: 'Cepillo' }[n] || n; }
+    nombreObj(n) { return ((this.tx.nombres || {})[n]) || { sarten: 'Paella', almohada: 'Coixí', cepillo: 'Raspall' }[n] || n; }
     drawPads(c) {
       const P = this.pads();
       for (const k in P) {

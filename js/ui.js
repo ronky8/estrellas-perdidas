@@ -20,7 +20,7 @@
   // Sustituciones en textos
   const T = s => String(s).replace(/\{nombre\}/g, CONFIG.nombre);
   // Normaliza códigos: sin tildes, mayúsculas, sin espacios
-  const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9Ñ]/g, '');
+  const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9ÑÇ]/g, '');
 
   // ---------- Temas de cuadro de texto ----------
   const THEMES = {

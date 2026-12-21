@@ -1,6 +1,6 @@
 // Funciona sin conexión: guarda todos los archivos la primera vez.
 // Sube VERSION cada vez que cambies algo para que el móvil descargue lo nuevo.
-const VERSION = 'ep-2';
+const VERSION = 'ep-3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'js/config.js', 'js/font.js', 'js/audio.js', 'js/engine.js', 'js/sprites.js', 'js/ui.js', 'js/scenes.js', 'js/main.js',

@@ -163,19 +163,19 @@
     }
     draw(c) {
       const w = W(), h = H();
-      FONT.draw(c, 'Las Estrellas', w / 2, h * 0.07, '#ffe36a', { scale: 2, align: 'center', outline: '#4a2000' });
-      FONT.draw(c, 'Perdidas', w / 2, h * 0.07 + 26, '#ffe36a', { scale: 2, align: 'center', outline: '#4a2000' });
-      FONT.draw(c, T('Una aventura para {nombre}'), w / 2, h * 0.07 + 54, '#9fd4ff', { align: 'center', outline: '#070a30' });
-      if (Math.floor(E.t * 1.6) % 2 === 0) FONT.draw(c, SAVE.data.intro ? 'Toca para continuar' : 'Toca para empezar', w / 2, h * 0.62, '#fff4c2', { align: 'center', outline: '#070a30' });
-      FONT.draw(c, '♥ Navidad 2026 ♥', w / 2, h - 20, '#8a9ae0', { align: 'center' });
+      FONT.draw(c, 'Les Estrelles', w / 2, h * 0.07, '#ffe36a', { scale: 2, align: 'center', outline: '#4a2000' });
+      FONT.draw(c, 'Perdudes', w / 2, h * 0.07 + 26, '#ffe36a', { scale: 2, align: 'center', outline: '#4a2000' });
+      FONT.draw(c, T('Una aventura per a la {nombre}'), w / 2, h * 0.07 + 54, '#9fd4ff', { align: 'center', outline: '#070a30' });
+      if (Math.floor(E.t * 1.6) % 2 === 0) FONT.draw(c, SAVE.data.intro ? 'Toca per continuar' : 'Toca per començar', w / 2, h * 0.62, '#fff4c2', { align: 'center', outline: '#070a30' });
+      FONT.draw(c, '♥ Nadal 2026 ♥', w / 2, h - 20, '#8a9ae0', { align: 'center' });
     }
   }
 
   // =====================================================
   //  Intro 1: megafonía de Canela (Animal Crossing)
   // =====================================================
-  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIAS = ['diumenge', 'dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte'];
+  const MESES = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
   class IntroAC {
     constructor(paso = -1) {
       this.t = 0; this.paso = paso; this.pose = 'quieta'; this.artScale = 3;
@@ -275,7 +275,7 @@
       const d = new Date(), hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
       const tw = FONT.draw(c, `${(hh % 12) || 12}:${mm}`, 10, 40, '#ffffff', { scale: 2, shadow: '#7a5a30' });
       FONT.draw(c, hh < 12 ? 'AM' : 'PM', 10 + tw + 3, 48, '#ffffff', { shadow: '#7a5a30' });
-      FONT.draw(c, `${d.getDate()} de ${MESES[d.getMonth()]}, ${DIAS[d.getDay()]}`, 10, 66, '#ffffff', { shadow: '#7a5a30' });
+      FONT.draw(c, `${d.getDate()} ${/^[aeo]/.test(MESES[d.getMonth()]) ? "d'" : 'de '}${MESES[d.getMonth()]}, ${DIAS[d.getDay()]}`, 10, 66, '#ffffff', { shadow: '#7a5a30' });
       if (this.cal) { const k = E.AS; FONT.draw(c, String(d.getDate()), this.cal[0] * k + 7 * k, this.cal[1] * k + 4 * k + 4, '#5a3418', { align: 'center', scale: 2 }); }
       if (this.sign) { const [sx, sy, on] = this.sign, k = E.AS; FONT.draw(c, 'EN ANTENA', sx * k + 13 * k, sy * k + 4, on ? '#ffffff' : '#b06060', { align: 'center' }); }
       for (const b of this.buttons) b.draw ? b.draw(c) : UI.drawButton(c, b);
@@ -375,8 +375,8 @@
       const w = W(), h = H();
       for (const b of this.buttons) b.draw ? b.draw(c) : UI.drawButton(c, b);
       this.box && this.box.draw(c);
-      if (this.state === 'cut' && this.ct > 4.4 && this.ct < 6.4) FONT.draw(c, '¡Seis fragmentos!', w / 2, h * 0.3, '#ffe36a', { align: 'center', scale: 2, outline: '#4a2000' });
-      if (this.state === 'cut' && this.ct < 4.2 && Math.floor(E.t * 2) % 2) FONT.draw(c, 'Toca para saltar', w / 2, h - 18, '#8a9ae0', { align: 'center' });
+      if (this.state === 'cut' && this.ct > 4.4 && this.ct < 6.4) FONT.draw(c, 'Sis fragments!', w / 2, h * 0.3, '#ffe36a', { align: 'center', scale: 2, outline: '#4a2000' });
+      if (this.state === 'cut' && this.ct < 4.2 && Math.floor(E.t * 2) % 2) FONT.draw(c, 'Toca per saltar', w / 2, h - 18, '#8a9ae0', { align: 'center' });
     }
   }
 
@@ -387,7 +387,7 @@
     constructor(primera = false) { this.primera = primera; this.bits = makeBits(6); this.build(); }
     build() {
       const w = W(), h = H(), fin = SAVE.data.actual >= CONFIG.fases.length;
-      const go = UI.button(24, h - 50, w - 48, 30, fin ? '¡Ver el final!' : '¡A por el fragmento!', () => this.play(), 'star');
+      const go = UI.button(24, h - 50, w - 48, 30, fin ? 'Veure el final!' : 'A pel fragment!', () => this.play(), 'star');
       const mute = UI.button(w - 58, 6, 24, 24, '', () => AUDIO.setMuted(!AUDIO.muted), 'mute');
       mute.draw = (c) => {
         const x = mute.x + 6, y = mute.y + 7;
@@ -402,7 +402,7 @@
       AUDIO.playMusic('observatorio');
       if (this.primera) {
         const f = CONFIG.fases[SAVE.data.actual];
-        setTimeout(() => { if (E.top() === this && f) showHint(`Tu primer destino: ${f.lugar}. Allí te espera ${f.guia}. ¡Toca el botón cuando estés lista!`, 'Estela'); }, 900);
+        setTimeout(() => { if (E.top() === this && f) showHint(`Ves ${f.lugar}: t'hi espera ${f.guia}. Toca el botó quan estiguis a punt!`, 'Estela'); }, 900);
       }
     }
     resize() { this.build(); }
@@ -426,7 +426,7 @@
     draw(c) {
       const w = W(), h = H(), d = SAVE.data;
       FONT.draw(c, 'Observatorio', w / 2, 20, '#ffe36a', { scale: 2, align: 'center', outline: '#4a2000' });
-      FONT.draw(c, `Fragmentos: ${d.hechas.length} de 6`, w / 2, 44, '#9fd4ff', { align: 'center', outline: '#070a30' });
+      FONT.draw(c, `Fragments: ${d.hechas.length} de 6`, w / 2, 44, '#9fd4ff', { align: 'center', outline: '#070a30' });
       const top = 236, x = 14, rw = w - 28, rowH = Math.min(40, Math.floor((h - 76 - top) / CONFIG.fases.length));
       c.globalAlpha = 0.82; DRAW.rrect(c, x - 4, top - 6, rw + 8, rowH * CONFIG.fases.length + 10, 8, '#0c1a5a'); c.globalAlpha = 1;
       let y = top;
@@ -449,13 +449,13 @@
   //  Mundo aún no construido
   // =====================================================
   class WorldStub {
-    constructor(f, i) { this.f = f; this.i = i; this.buttons = [UI.button(40, H() - 56, W() - 80, 30, 'Volver al observatorio', () => E.go(new Hub(), { type: 'iris', dur: 0.5 }), 'blue')]; }
+    constructor(f, i) { this.f = f; this.i = i; this.buttons = [UI.button(40, H() - 56, W() - 80, 30, 'Tornar a l\'observatori', () => E.go(new Hub(), { type: 'iris', dur: 0.5 }), 'blue')]; }
     resize() { this.buttons[0].y = H() - 56; this.buttons[0].w = W() - 80; }
     draw(c) {
       const w = W(), h = H();
       c.fillStyle = '#141a4e'; c.fillRect(0, 0, w, h);
       FONT.draw(c, this.f.mundo, w / 2, h * 0.3, this.f.color || '#ffe36a', { scale: 2, align: 'center', outline: '#000' });
-      FONT.wrap(`Este mundo está en obras. Aquí ${this.f.guia} te guiará hasta ${this.f.lugar}.`, w - 48).forEach((l, k) => FONT.draw(c, l, w / 2, h * 0.3 + 40 + k * 12, '#fff4c2', { align: 'center' }));
+      FONT.wrap(`Aquest món està en obres. Aquí ${this.f.guia} et guiarà ${this.f.lugar}.`, w - 48).forEach((l, k) => FONT.draw(c, l, w / 2, h * 0.3 + 40 + k * 12, '#fff4c2', { align: 'center' }));
       for (const b of this.buttons) UI.drawButton(c, b);
     }
   }
@@ -464,7 +464,7 @@
   //  Pista
   // =====================================================
   class Hint {
-    constructor(text, name = 'Destello') { this.box = new UI.TextBox({ theme: 'galaxy', name, pages: [text], onDone: () => E.pop() }); }
+    constructor(text, name = 'Destell') { this.box = new UI.TextBox({ theme: 'galaxy', name, pages: [text], onDone: () => E.pop() }); }
     resize() { this.box.layout(); }
     update(dt) { this.box.update(dt); }
     onUp() { this.box.tap(); }
@@ -491,26 +491,26 @@
         const kw = 52, kh = 34, gx = (w - kw * 3 - 16) / 2, gy = h * 0.32;
         '123456789<0>'.split('').forEach((k, i) => {
           const x = gx + (i % 3) * (kw + 8), y = gy + Math.floor(i / 3) * (kh + 8);
-          add(x, y, kw, kh, k === '<' ? 'Borrar' : k === '>' ? 'OK' : k, () => {
+          add(x, y, kw, kh, k === '<' ? 'Esborra' : k === '>' ? 'OK' : k, () => {
             if (k === '<') this.pin = this.pin.slice(0, -1);
-            else if (k === '>') { if (this.pin === CONFIG.pinSecreto) { this.mode = 'menu'; AUDIO.sfx('ok'); this.build(); } else { this.pin = ''; this.msg = 'PIN incorrecto'; AUDIO.sfx('error'); } }
+            else if (k === '>') { if (this.pin === CONFIG.pinSecreto) { this.mode = 'menu'; AUDIO.sfx('ok'); this.build(); } else { this.pin = ''; this.msg = 'PIN incorrecte'; AUDIO.sfx('error'); } }
             else if (this.pin.length < 8) this.pin += k;
           });
         });
-        add(gx, gy + 4 * (kh + 8) + 8, kw * 3 + 16, 28, 'Salir', () => E.pop());
+        add(gx, gy + 4 * (kh + 8) + 8, kw * 3 + 16, 28, 'Surt', () => E.pop());
       } else if (this.mode === 'menu') {
         const bw = w - 40; let y = 56;
-        CONFIG.fases.forEach((f, i) => { add(20, y, bw, 22, `Ir a fase ${i + 1}: ${f.mundo}`, () => this.jump(i)); y += 26; });
-        add(20, y, bw, 22, 'Ir al final', () => this.jump(CONFIG.fases.length)); y += 32;
-        add(20, y, bw, 22, 'Ver códigos', () => { this.mode = 'codes'; this.build(); }); y += 26;
+        CONFIG.fases.forEach((f, i) => { add(20, y, bw, 22, `Anar a la fase ${i + 1}: ${f.mundo}`, () => this.jump(i)); y += 26; });
+        add(20, y, bw, 22, 'Anar al final', () => this.jump(CONFIG.fases.length)); y += 32;
+        add(20, y, bw, 22, 'Veure els codis', () => { this.mode = 'codes'; this.build(); }); y += 26;
         add(20, y, bw, 22, 'Repetir la intro', () => { E.pop(); E.go(new IntroAC(), { type: 'fade' }); }); y += 26;
-        add(20, y, bw, 22, 'Borrar progreso', () => { this.mode = 'reset'; this.build(); }); y += 32;
-        add(20, y, bw, 22, 'Cerrar', () => E.pop());
+        add(20, y, bw, 22, 'Esborrar el progrés', () => { this.mode = 'reset'; this.build(); }); y += 32;
+        add(20, y, bw, 22, 'Tanca', () => E.pop());
       } else if (this.mode === 'codes') {
-        add(20, h - 44, w - 40, 26, 'Volver', () => { this.mode = 'menu'; this.build(); });
+        add(20, h - 44, w - 40, 26, 'Torna', () => { this.mode = 'menu'; this.build(); });
       } else if (this.mode === 'reset') {
-        add(20, h * 0.5, w - 40, 26, 'Sí, borrar todo', () => { SAVE.reset(); AUDIO.sfx('crack'); E.pop(); E.go(new Title(), { type: 'fade' }); });
-        add(20, h * 0.5 + 34, w - 40, 26, 'No, volver', () => { this.mode = 'menu'; this.build(); });
+        add(20, h * 0.5, w - 40, 26, 'Sí, esborra-ho tot', () => { SAVE.reset(); AUDIO.sfx('crack'); E.pop(); E.go(new Title(), { type: 'fade' }); });
+        add(20, h * 0.5 + 34, w - 40, 26, 'No, torna', () => { this.mode = 'menu'; this.build(); });
       }
       this.buttons = B;
     }
@@ -522,22 +522,22 @@
       const w = W(), h = H();
       c.fillStyle = '#10208a'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#2038a8'; for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 1);
-      FONT.draw(c, 'MODO SECRETO', w / 2, 18, '#ffe36a', { scale: 2, align: 'center' });
+      FONT.draw(c, 'MODE SECRET', w / 2, 18, '#ffe36a', { scale: 2, align: 'center' });
       if (this.mode === 'pin') {
-        FONT.draw(c, 'Escribe el PIN', w / 2, h * 0.18, '#ffffff', { align: 'center' });
+        FONT.draw(c, 'Escriu el PIN', w / 2, h * 0.18, '#ffffff', { align: 'center' });
         FONT.draw(c, this.pin.replace(/./g, '*').padEnd(4, '_'), w / 2, h * 0.23, '#ffffff', { align: 'center', scale: 2 });
         if (this.msg) FONT.draw(c, this.msg, w / 2, h * 0.28, '#ff8a8a', { align: 'center' });
       } else if (this.mode === 'menu') {
-        const d = SAVE.data; FONT.draw(c, `Fase actual: ${d.actual + 1}  Hechas: ${d.hechas.length}`, w / 2, 40, '#9fd4ff', { align: 'center' });
+        const d = SAVE.data; FONT.draw(c, `Fase actual: ${d.actual + 1}  Fetes: ${d.hechas.length}`, w / 2, 40, '#9fd4ff', { align: 'center' });
       } else if (this.mode === 'codes') {
         let y = 56;
         CONFIG.fases.forEach((f, i) => {
-          FONT.draw(c, `${i + 1}. ${f.mundo}`, 20, y, '#ffffff'); FONT.draw(c, f.codigo || '(sin código)', w - 20, y, '#ffe36a', { align: 'right' });
+          FONT.draw(c, `${i + 1}. ${f.mundo}`, 20, y, '#ffffff'); FONT.draw(c, f.codigo || '(sense codi)', w - 20, y, '#ffe36a', { align: 'right' });
           FONT.draw(c, f.lugar, 30, y + 12, '#9fd4ff'); y += 30;
         });
-        FONT.draw(c, `Escondite final: ${CONFIG.escondite}`, 20, y + 6, '#ffffff');
+        FONT.draw(c, `Amagatall final: ${CONFIG.escondite}`, 20, y + 6, '#ffffff');
       } else if (this.mode === 'reset') {
-        FONT.wrap('¿Seguro? Se borrará todo el progreso y la aventura empezará de cero.', w - 40).forEach((l, k) => FONT.draw(c, l, w / 2, h * 0.36 + k * 12, '#ffffff', { align: 'center' }));
+        FONT.wrap('Segur? S\'esborrarà tot el progrés i l\'aventura tornarà a començar de zero.', w - 40).forEach((l, k) => FONT.draw(c, l, w / 2, h * 0.36 + k * 12, '#ffffff', { align: 'center' }));
       }
       for (const b of this.buttons) UI.drawButton(c, b);
     }

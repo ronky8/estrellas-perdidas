@@ -31,7 +31,7 @@
       c.save(); c.imageSmoothingEnabled = false;
       c.globalAlpha = 0.25; c.fillStyle = '#000'; c.fillRect(w / 2 - 24, mid + 40, 48, 6); c.globalAlpha = 1;
       c.drawImage(B, f * 26, 0, 26, 24, Math.round(w / 2 - 39), mid - 30 + bob, 78, 72); c.restore();
-      FONT.draw(c, '¡Buuu!', w / 2 + 44, mid - 30 + bob, '#c8a0f8', { outline: '#201030' });
+      FONT.draw(c, 'Buuu!', w / 2 + 44, mid - 30 + bob, '#c8a0f8', { outline: '#201030' });
     },
     panel: '#f8f8f8', panelEdge: '#282018', ink: '#ffffff', title: '#ffffff', titleOutline: '#201030', msg: '#c8f8d0',
     key: '#f8f8f8', keyDown: '#c8f8d0', keyEdge: '#282018', keyInk: '#282018', ok: '#30a040', okInk: '#ffffff', slot: '#e8e8f0', slotInk: '#282018'
@@ -49,11 +49,11 @@
       else if (opt.estado === 'pillado') { this.st = 'juego'; this.oscuro = 1; const b = this.boos[0]; b.x = 150; b.y = 120; b.st = 'aturdido'; b.lit = 0.6; this.luz = { x: 154, y: 122 }; this.cogidos = 1; this.boos[2].st = 'cogido'; }
       else if (opt.estado === 'fin' || opt.estado === 'resuelto' || (!opt.estado && res[this.f.id])) {
         this.st = 'fin'; this.cogidos = 3; this.boos.forEach(b => b.st = 'cogido');
-        this.text(this.tx.resuelto || ['La tarjeta está en la habitación de matrimonio.'], () => this.toCode());
-      } else this.text(this.tx.intro || ['¡Luigi!'], () => { this.st = 'apagon'; this.stT = 0; AUDIO.sfx('clic'); });
+        this.text(this.tx.resuelto || ['La targeta és a l\'habitació de matrimoni.'], () => this.toCode());
+      } else this.text(this.tx.intro || ['Luigi!'], () => { this.st = 'apagon'; this.stT = 0; AUDIO.sfx('clic'); });
     }
     pista() {
-      if (this.st === 'juego') return this.tx.pistaJuego || 'Arrastra el dedo por la habitación: la linterna sigue a tu dedo. Mantén la luz encima de un Boo hasta que Luigi lo aspire.';
+      if (this.st === 'juego') return this.tx.pistaJuego || 'Arrossega el dit per l\'habitació: la llanterna el segueix. Mantén la llum sobre un Boo fins que en Luigi l\'aspiri.';
       return this.f.pista;
     }
     enter() { if (this.started) return; this.started = true; AUDIO.playMusic('luigi'); }
@@ -86,7 +86,7 @@
     update(dt) {
       this.t += dt; this.stT += dt;
       if (this.textOn) { const cur = this.queue[0] || ''; const b = Math.floor(this.chars); this.chars = Math.min(cur.length, this.chars + dt * 40); if (Math.floor(this.chars) > b && b % 2 === 0) AUDIO.voice(cur[b], 'beep'); }
-      if (this.st === 'apagon') { this.oscuro = Math.min(1, this.stT / 0.5); if (this.stT > 1) { this.st = 'juego'; this.stT = 0; this.text(this.tx.apagon || ['¡Ay, mamma mia! ¡Se ha ido la luz!'], () => { }); } }
+      if (this.st === 'apagon') { this.oscuro = Math.min(1, this.stT / 0.5); if (this.stT > 1) { this.st = 'juego'; this.stT = 0; this.text(this.tx.apagon || ['Ai, mamma mia! S\'ha anat el llum!'], () => { }); } }
       if (this.st === 'luz') { this.oscuro = Math.max(0, 1 - this.stT / 0.8); }
       if (this.st !== 'juego' || this.textOn) return;
       this.ultimoHallazgo += dt;
@@ -119,11 +119,11 @@
     ganar() {
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
       setTimeout(() => { this.st = 'luz'; this.stT = 0; AUDIO.sfx('clic'); }, 700);
-      setTimeout(() => { this.st = 'fin'; this.oscuro = 0; this.text(this.tx.bien || ['¡Bien!'], () => this.toCode()); }, 1700);
+      setTimeout(() => { this.st = 'fin'; this.oscuro = 0; this.text(this.tx.bien || ['Molt bé!'], () => this.toCode()); }, 1700);
     }
     toCode() {
       E.go(new CodeEntry({
-        fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escribe el código de la tarjeta',
+        fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escriu el codi de la targeta',
         onOk: () => E.go(new FragmentGet(this.i), { type: 'star', color: '#fff', dur: 0.8 }),
         onBack: () => E.go(new SCENES.Hub(), { type: 'iris', dur: 0.5 })
       }), { type: 'iris', dur: 0.6 });
@@ -167,21 +167,21 @@
       if (this.oscuro > 0) this.drawOscuro(c, ox, oy, lx, ly);
       // risas de los Boos (se ven aunque esté oscuro)
       for (const b of this.boos) if (b.riendo > 0 && b.st === 'libre') {
-        c.globalAlpha = Math.min(1, b.riendo); FONT.draw(c, '¡jijiji!', Math.round(ox + b.x), Math.round(oy + b.y - 22 - (1.4 - b.riendo) * 8), '#c8a0f8', { align: 'center', outline: '#201030' }); c.globalAlpha = 1;
+        c.globalAlpha = Math.min(1, b.riendo); FONT.draw(c, 'jijiji!', Math.round(ox + b.x), Math.round(oy + b.y - 22 - (1.4 - b.riendo) * 8), '#c8a0f8', { align: 'center', outline: '#201030' }); c.globalAlpha = 1;
       }
       // barra de medida del aspirado
       const at = this.boos.find(b => b.st === 'aturdido');
       if (at) { const bx = Math.round(ox + at.x - 14), by = Math.round(oy + at.y + 16); c.fillStyle = '#201030'; c.fillRect(bx, by, 28, 5); c.fillStyle = '#58e070'; c.fillRect(bx + 1, by + 1, Math.round(26 * Math.min(1, at.lit / TIEMPO_ASPIRAR)), 3); }
       // marcador
       c.fillStyle = '#000'; c.fillRect(0, 0, w, oy);
-      FONT.draw(c, this.tx.lugarJuego || 'Mansión de los hermanos', 10, 11, '#c8f8d0', { shadow: '#203020' });
+      FONT.draw(c, this.tx.lugarJuego || 'Mansió dels germans', 10, 11, '#c8f8d0', { shadow: '#203020' });
       if (B) for (let k = 0; k < 3; k++) { c.globalAlpha = k < this.cogidos ? 1 : 0.25; c.drawImage(B, 4 * 26, 0, 26, 24, w - 120 + k * 24, 4, 21, 19); c.globalAlpha = 1; }
       // panel inferior
       const py = oy + 302 + 6;
       c.fillStyle = '#000'; c.fillRect(0, py - 6, w, h - py + 6);
       if (this.textOn) this.drawText(c, py);
       else if (this.st === 'juego') {
-        const ls = FONT.wrap(this.tx.ayuda || 'Arrastra el dedo para mover la linterna. ¡Pilla a los 3 Boos!', (w - 32) / 2).slice(0, 4);
+        const ls = FONT.wrap(this.tx.ayuda || 'Arrossega el dit per moure la llanterna. Atrapa els 3 Boos!', (w - 32) / 2).slice(0, 4);
         mlBox(c, 6, py + 4, w - 12, 20 + ls.length * 22);
         ls.forEach((l, k) => FONT.draw(c, l, 16, py + 14 + k * 22, '#282018', { scale: 2 }));
         FONT.draw(c, `Boos: ${this.cogidos} de 3`, w / 2, py + 40 + ls.length * 22, '#c8f8d0', { align: 'center', scale: 2, shadow: '#203020' });
@@ -215,7 +215,7 @@
       // pico del bocadillo hacia el profesor
       c.fillStyle = '#282018'; c.beginPath(); c.moveTo(34, by + 1); c.lineTo(42, by - 9); c.lineTo(50, by + 1); c.fill();
       c.fillStyle = '#f8f8f8'; c.beginPath(); c.moveTo(37, by + 3); c.lineTo(42, by - 5); c.lineTo(47, by + 3); c.fill();
-      FONT.draw(c, 'Profesor E. Gadd', 60, by - 14, '#c8f8d0', { shadow: '#203020' });
+      FONT.draw(c, 'Professor E. Gadd', 60, by - 14, '#c8f8d0', { shadow: '#203020' });
       let left = Math.floor(this.chars);
       lines.slice(0, 6).forEach((l, k) => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; FONT.draw(c, s, 18, by + 12 + k * 22, '#282018', { scale: 2 }); });
       if (this.chars >= (this.queue[0] || '').length) FONT.draw(c, '▼', w - 30, by + bh - 20 + (Math.floor(E.t * 4) % 2), '#30a040', { scale: 2 });

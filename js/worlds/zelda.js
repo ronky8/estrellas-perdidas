@@ -77,14 +77,14 @@
       if (opt.estado === 'ocarina') { this.L.x = this.chest.x; this.L.y = this.chest.y + 22; this.st = 'ocarina'; }
       if (opt.estado === 'abierto' || opt.estado === 'resuelto' || (!opt.estado && res[this.f.id])) {
         this.L.x = this.chest.x; this.L.y = this.chest.y + 34; this.cofreF = 2; this.st = 'objeto'; this.stT = 9;
-        if (opt.estado !== 'abierto') this.text(this.tx.resuelto || ['¡Hey, listen! La tarjeta está debajo del felpudo.'], () => this.toCode());
-      } else if (this.st === 'intro') this.text(this.tx.intro || ['¡Hey, listen!'], 'play');
+        if (opt.estado !== 'abierto') this.text(this.tx.resuelto || ['Hey, listen! La targeta és sota l\'estora.'], () => this.toCode());
+      } else if (this.st === 'intro') this.text(this.tx.intro || ['Hey, listen!'], 'play');
       this.build();
     }
     pista() {
-      if (this.st === 'ocarina') return this.tx.pistaOcarina || 'Es la Nana de Zelda: ◄ ▲ ► ◄ ▲ ►';
+      if (this.st === 'ocarina') return this.tx.pistaOcarina || 'És la Cançó de bressol de Zelda: ◄ ▲ ► ◄ ▲ ►';
       if (this.cofreF === 2) return this.f.pista;
-      return this.tx.pistaJuego || 'Toca el suelo para que Link ande. Toca el cofre de la alfombra.';
+      return this.tx.pistaJuego || 'Toca el terra perquè en Link camini. Toca el cofre de la catifa.';
     }
     enter() { if (this.started) return; this.started = true; AUDIO.playMusic('zelda'); }
     resize() { this.layout(); this.build(); }
@@ -114,7 +114,7 @@
           };
           B.push(b);
         });
-        const back = UI.button(8, this.panelY + 6, 70, 18, '< Guardar', () => { this.st = 'play'; this.notas = []; this.build(); }, 'oc');
+        const back = UI.button(8, this.panelY + 6, 70, 18, '< Desa', () => { this.st = 'play'; this.notas = []; this.build(); }, 'oc');
         back.draw = c => FONT.draw(c, back.label, back.x + 2, back.y + 4, back.pressed ? '#f8f8a0' : '#ffffff', { shadow: '#000' });
         B.push(back);
       }
@@ -139,8 +139,8 @@
         this.bloq = true;
         setTimeout(() => {
           AUDIO.sfx('error'); this.fallos++; this.notas = []; this.bloq = false;
-          const m = this.tx.falloOcarina || ['Mmm... esa melodía no le hace ni cosquillas al cofre. ¡Prueba otra vez!'];
-          this.text(this.fallos >= 2 ? m.concat(this.tx.ayudaOcarina || ['¡Hey, listen! Te dejo la partitura en el pentagrama. Solo tienes que seguirla.']) : m, 'ocarina');
+          const m = this.tx.falloOcarina || ['Mmm... aquesta melodia no li fa ni pessigolles al cofre. Torna-ho a provar!'];
+          this.text(this.fallos >= 2 ? m.concat(this.tx.ayudaOcarina || ['Hey, listen! Et deixo la partitura al pentagrama. Només l\'has de seguir.']) : m, 'ocarina');
         }, 450);
         return;
       }
@@ -149,7 +149,7 @@
         setTimeout(() => { AUDIO.sfx('secreto'); this.flash = 0.6; }, 600);
         setTimeout(() => {
           this.bloq = false; this.notas = [];
-          this.text(this.tx.cancionOk || ['¡Has tocado la Nana de Zelda!'], () => { this.st = 'abrir'; this.stT = 0; this.build(); AUDIO.sfx('cofre'); });
+          this.text(this.tx.cancionOk || ['Has tocat la Cançó de bressol de Zelda!'], () => { this.st = 'abrir'; this.stT = 0; this.build(); AUDIO.sfx('cofre'); });
         }, 1900);
       }
     }
@@ -166,7 +166,7 @@
     }
     atChest() {
       const L = this.L; L.dir = 'arriba'; L.flip = false;
-      this.text(this.tx.cofre || ['El cofre está sellado con magia.'], () => { this.st = 'ocarina'; this.notas = []; this.build(); });
+      this.text(this.tx.cofre || ['El cofre està segellat amb màgia.'], () => { this.st = 'ocarina'; this.notas = []; this.build(); });
     }
 
     update(dt) {
@@ -192,13 +192,13 @@
           this.got = true; AUDIO.sfx('objeto');
           SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
           this.st = 'objeto'; this.stT = 0; this.L.y = this.chest.y + 34;
-          setTimeout(() => this.text(this.tx.bien || ['¡Has conseguido una pista!'], () => this.toCode()), 1300);
+          setTimeout(() => this.text(this.tx.bien || ['Has aconseguit una pista!'], () => this.toCode()), 1300);
         }
       }
     }
     toCode() {
       E.go(new CodeEntry({
-        fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escribe el código de la tarjeta',
+        fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escriu el codi de la targeta',
         onOk: () => E.go(new FragmentGet(this.i), { type: 'star', color: '#fff', dur: 0.8 }),
         onBack: () => E.go(new SCENES.Hub(), { type: 'iris', dur: 0.5 })
       }), { type: 'iris', dur: 0.6 });
@@ -252,14 +252,14 @@
       // marcador superior: corazones y nombre del sitio
       c.fillStyle = '#000'; c.fillRect(0, 0, w, y0);
       for (let k = 0; k < 3; k++) heart(c, 10 + k * 9, 12);
-      FONT.draw(c, this.tx.lugarJuego || 'Casa de Link', w / 2, 11, '#ffffff', { align: 'center', shadow: '#306030' });
+      FONT.draw(c, this.tx.lugarJuego || 'Casa d\'en Link', w / 2, 11, '#ffffff', { align: 'center', shadow: '#306030' });
       // panel inferior
       const py = this.panelY;
       c.fillStyle = '#000'; c.fillRect(0, py - 6, w, h - py + 6);
       if (this.st === 'ocarina') this.drawOcarina(c, py);
       else if (!this.textOn && this.st === 'play') {
         mcBox(c, 6, py + 4, w - 12, 46);
-        FONT.wrap(this.tx.ayuda || 'Toca el suelo para mover a Link. Toca el cofre para examinarlo.', w - 32).forEach((l, k) => FONT.draw(c, l, 16, py + 13 + k * 13, '#ffffff'));
+        FONT.wrap(this.tx.ayuda || 'Toca el terra per moure en Link. Toca el cofre per examinar-lo.', w - 32).forEach((l, k) => FONT.draw(c, l, 16, py + 13 + k * 13, '#ffffff'));
       }
       if (this.textOn) {
         const nl = Math.min(6, FONT.wrap(this.queue[0] || '', (w - 36) / 2).length), bh = 44 + nl * 22, by = this.st === 'ocarina' ? h - bh - 8 : py + 4;
@@ -274,7 +274,7 @@
     // Pentagrama de Ocarina of Time: cinco líneas rojas y las notas con forma de botón
     drawOcarina(c, py) {
       const w = W(), h = H(), sx = 16, sw = w - 32, gap = 15, sy = py + Math.max(40, Math.round((h - 64 - py - gap * 4 - 20) / 2));
-      FONT.draw(c, this.tx.tituloOcarina || 'Toca la ocarina', w / 2, py + 10, '#f8f8a0', { align: 'center', shadow: '#504000' });
+      FONT.draw(c, this.tx.tituloOcarina || 'Toca l\'ocarina', w / 2, py + 10, '#f8f8a0', { align: 'center', shadow: '#504000' });
       c.globalAlpha = 0.85; DRAW.rrect(c, sx - 6, sy - 10, sw + 12, gap * 4 + 22, 4, '#000820'); c.globalAlpha = 1;
       c.fillStyle = '#c02828'; for (let k = 0; k < 5; k++) c.fillRect(sx, sy + k * gap, sw, 1);
       const step = sw / (this.cancion.length + 0.5);
@@ -289,7 +289,7 @@
       if (this.fallos >= 2) this.cancion.forEach((k, i) => { if (i >= this.notas.length) drawNote(k, i, 0.3); });
       this.notas.forEach((k, i) => drawNote(k, i, 1));
       // texto de ayuda bajo el pentagrama
-      const msg = this.notas.length === this.cancion.length ? '♪ ♪ ♪' : (this.tx.ocarinaAyuda || 'La nana de la princesa...');
+      const msg = this.notas.length === this.cancion.length ? '♪ ♪ ♪' : (this.tx.ocarinaAyuda || 'La cançó de bressol de la princesa...');
       FONT.draw(c, msg, w / 2, sy + gap * 4 + 20, '#c8c8e8', { align: 'center' });
       // nota que suena: destello sobre el botón
       if (this.lastNote && this.t - this.lastNote.t < 0.3) {

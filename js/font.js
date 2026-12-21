@@ -1,4 +1,4 @@
-// Fuente bitmap propia (5x7, proporcional) con tildes, ñ, ¡ y ¿.
+// Fuente bitmap propia (5x7, proporcional) con tildes, ñ, ¡ y ¿, y las letras del catalán (à è ò ï ç, l·l).
 // Caja de glifo: 11 filas. Filas 0-1 = tildes de mayúsculas, 2-8 = cuerpo, 9-10 = descendentes.
 // Interlineado por defecto: 12 px.
 (function () {
@@ -113,13 +113,18 @@
   const MARK = {
     acute: ['.#', '#.'],
     dier: ['#.#'],
-    tilde: ['.##.#', '#..#.']
+    tilde: ['.##.#', '#..#.'],
+    grave: ['#.', '.#'],
+    ced: ['.#', '#.']
   };
   const COMP = {
     'á': ['a', 'acute'], 'é': ['e', 'acute'], 'í': ['ı', 'acute'], 'ó': ['o', 'acute'], 'ú': ['u', 'acute'],
     'ü': ['u', 'dier'], 'ñ': ['n', 'tilde'],
     'Á': ['A', 'acute', 1], 'É': ['E', 'acute', 1], 'Í': ['I', 'acute', 1], 'Ó': ['O', 'acute', 1],
-    'Ú': ['U', 'acute', 1], 'Ü': ['U', 'dier', 1], 'Ñ': ['N', 'tilde', 1]
+    'Ú': ['U', 'acute', 1], 'Ü': ['U', 'dier', 1], 'Ñ': ['N', 'tilde', 1],
+    // catalán
+    'à': ['a', 'grave'], 'è': ['e', 'grave'], 'ò': ['o', 'grave'], 'ï': ['ı', 'dier'], 'ç': ['c', 'ced'],
+    'À': ['A', 'grave', 1], 'È': ['E', 'grave', 1], 'Ò': ['O', 'grave', 1], 'Ï': ['I', 'dier', 1], 'Ç': ['C', 'ced', 1]
   };
 
   // Precalcula píxeles [x,y] de cada glifo en la caja de 11 filas
@@ -137,8 +142,8 @@
       const m = MARK[mark];
       const mw = m[0].length;
       const ox = Math.max(0, Math.floor((w - mw) / 2) + (mark === 'acute' ? 1 : 0));
-      const oy = cap ? 0 : 2 + (m.length === 1 ? 1 : 0);
-      m.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') px.push([x + ox, y + oy - (cap && m.length === 1 ? -1 : 0)]); });
+      const oy = mark === 'ced' ? 9 : cap ? 0 : 2 + (m.length === 1 ? 1 : 0);
+      m.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') px.push([x + ox, y + oy - (cap && m.length === 1 && mark !== 'ced' ? -1 : 0)]); });
     }
     PX[ch] = px; WD[ch] = Math.max(w, mark ? MARK[mark][0].length : 0);
   }

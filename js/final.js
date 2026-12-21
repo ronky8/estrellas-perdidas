@@ -34,8 +34,8 @@
     }
     enter() {
       AUDIO.playMusic('final');
-      if (this.state === 'talk1') this.say(F().antes || ['¡Lo has conseguido!'], () => { this.state = 'fusion'; this.ct = 0; this.box = null; this.pose = 'sorpresa'; });
-      if (this.state === 'talk2') this.say((F().despues || ['¡Feliz Navidad!']).map(sub), () => this.creditos());
+      if (this.state === 'talk1') this.say(F().antes || ['Ho has aconseguit!'], () => { this.state = 'fusion'; this.ct = 0; this.box = null; this.pose = 'sorpresa'; });
+      if (this.state === 'talk2') this.say((F().despues || ['Bon Nadal!']).map(sub), () => this.creditos());
       if (this.paso && this.box) { const b = this.box, i = b.meta.findIndex(m => m.src >= this.paso); if (i >= 0) { b.i = i; b.chars = 1e9; this.pag = b.meta[i].src; this.pose = b.meta[i].tag || 'hablar'; } }
     }
     say(pages, done) { this.box = new UI.TextBox({ theme: 'galaxy', name: 'Estela', pages, onDone: done, onPage: (i, m) => { this.pose = (m && m.tag) || 'hablar'; this.pag = m ? m.src : 0; } }); }
@@ -49,7 +49,7 @@
         if (p < 1.0 && this.ct >= 1.0) AUDIO.sfx('sparkle');
         if (p < 3.0 && this.ct >= 3.0) AUDIO.sfx('star');
         if (p < 3.4 && this.ct >= 3.4) AUDIO.sfx('chimeEnd');
-        if (this.ct > 6.2) { this.state = 'talk2'; this.say((F().despues || ['¡Feliz Navidad!']).map(sub), () => this.creditos()); }
+        if (this.ct > 6.2) { this.state = 'talk2'; this.say((F().despues || ['Bon Nadal!']).map(sub), () => this.creditos()); }
       }
     }
     onUp() {
@@ -96,10 +96,10 @@
       for (const b of this.buttons) b.draw ? b.draw(c) : UI.drawButton(c, b);
       this.box && this.box.draw(c);
       if (this.state === 'fusion' && this.ct > 3.6) {
-        FONT.draw(c, '¡GRAN', w / 2, h * 0.76, '#ffe36a', { align: 'center', scale: 3, outline: '#4a2000' });
+        FONT.draw(c, 'GRAN', w / 2, h * 0.76, '#ffe36a', { align: 'center', scale: 3, outline: '#4a2000' });
         FONT.draw(c, 'ESTRELLA!', w / 2, h * 0.76 + 34, '#ffe36a', { align: 'center', scale: 3, outline: '#4a2000' });
       }
-      if (this.state === 'fusion' && this.ct < 3 && Math.floor(E.t * 2) % 2) FONT.draw(c, 'Toca para saltar', w / 2, h - 18, '#8a9ae0', { align: 'center' });
+      if (this.state === 'fusion' && this.ct < 3 && Math.floor(E.t * 2) % 2) FONT.draw(c, 'Toca per saltar', w / 2, h - 18, '#8a9ae0', { align: 'center' });
     }
   }
 
@@ -110,9 +110,9 @@
       const L = [];
       const add = (t, kind = 'txt') => L.push({ t: T(t), kind });
       const cr = F().creditos || {};
-      add('Estrellas Perdidas', 'titulo'); add(`Un regalo de Navidad para {nombre}`, 'sub'); add('', 'gap');
+      add('Estrelles Perdudes', 'titulo'); add(`Un regal de Nadal per a la {nombre}`, 'sub'); add('', 'gap');
       (cr.bloques || []).forEach(b => { add(b.titulo, 'cab'); b.lineas.forEach(l => add(l)); add('', 'gap'); });
-      add(cr.cierre || '¡Feliz Navidad, {nombre}!', 'fin');
+      add(cr.cierre || 'Bon Nadal, {nombre}!', 'fin');
       this.lineas = L;
       this.buttons = [];
     }
@@ -130,8 +130,8 @@
       if (this.buttons.length) return;
       const w = W(), h = H();
       this.buttons = [
-        UI.button(24, h - 84, w - 48, 30, 'Ver el final otra vez', () => E.go(new Final(), { type: 'star', color: '#000', dur: 0.8 }), 'blue'),
-        UI.button(24, h - 46, w - 48, 30, 'Volver al observatorio', () => E.go(new S.Hub(), { type: 'iris', color: '#000', dur: 0.6 }), 'star')
+        UI.button(24, h - 84, w - 48, 30, 'Tornar a veure el final', () => E.go(new Final(), { type: 'star', color: '#000', dur: 0.8 }), 'blue'),
+        UI.button(24, h - 46, w - 48, 30, 'Tornar a l\'observatori', () => E.go(new S.Hub(), { type: 'iris', color: '#000', dur: 0.6 }), 'star')
       ];
     }
     drawArt(c) {
@@ -156,7 +156,7 @@
         }
         y += a;
       }
-      if (!this.buttons.length && Math.floor(E.t * 1.5) % 2) FONT.draw(c, 'Mantén pulsado para ir más rápido', w / 2, h - 14, '#5a6ab8', { align: 'center' });
+      if (!this.buttons.length && Math.floor(E.t * 1.5) % 2) FONT.draw(c, 'Mantén premut per anar més de pressa', w / 2, h - 14, '#5a6ab8', { align: 'center' });
       for (const b of this.buttons) b.draw ? b.draw(c) : UI.drawButton(c, b);
     }
   }

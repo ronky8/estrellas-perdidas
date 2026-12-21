@@ -1,6 +1,6 @@
 // =====================================================================
 //  CONFIGURACIÓN: aquí se editan textos, fases, códigos y el escondite.
-//  {nombre} se sustituye por el nombre de la jugadora.
+//  Los textos del juego están en catalán. {nombre} se sustituye por el nombre de la jugadora.
 // =====================================================================
 window.CONFIG = {
   nombre: 'Judit',
@@ -13,35 +13,35 @@ window.CONFIG = {
   // de la pantalla y escribe este PIN.
   pinSecreto: '1225',
 
-  // Escondite final del regalo (lo revela Estela al final)
-  escondite: 'en el estudio',
-  pistaEscondite: 'Busca en el estudio: allí te espera algo con tres estrellas dentro.',
+  // Escondite final del regalo (lo revela Estela al final). Empieza por la preposición: «a l'estudi», «sota el llit»...
+  escondite: 'a l\'estudi',
+  pistaEscondite: 'Busca a l\'estudi: t\'hi espera una cosa amb tres estrelles a dins.',
 
   // ---------------- Final ----------------
   // {escondite} se sustituye por el escondite de arriba. [pose] cambia el gesto de Estela.
   // paginaRegalo: a partir de qué frase de «despues» (contando desde 0) aparece el regalo en pantalla.
   final: {
     antes: [
-      '[mano] ¡{nombre}! ¡Lo has conseguido! Los seis fragmentos han vuelto a mi observatorio.',
-      '[hablar] Los Destellos no se lo creían. Han estado toda la tarde pegados al telescopio, mirándote.',
-      '[sorpresa] Un momento... ¡las estrellas se están moviendo! ¡Mira, mira!'
+      '[mano] {nombre}! Ho has aconseguit! Els sis fragments han tornat al meu observatori.',
+      '[hablar] Els Destells no s\'ho creien. Han passat tota la tarda enganxats al telescopi, mirant-te.',
+      '[sorpresa] Un moment... les estrelles s\'estan movent! Mira, mira!'
     ],
     despues: [
-      '[sorpresa] ¡Las tres Grandes Estrellas se han juntado en una sola! Hacía siglos que no brillaba así.',
-      '[hablar] Has corrido con Kirby, has cazado a un Meowth, has tocado la ocarina, has ganado una carrera, has aspirado Boos... ¡y has hecho que Bowser se rinda!',
-      '[mano] Las estrellas quieren darte las gracias. Mientras las buscabas, han dejado un regalo en tu casa.',
-      '[hablar] Está {escondite}. Busca algo con tres estrellas dentro... y que no te lo quite Bowser, que sigue rondando.',
-      '[mano] Feliz Navidad, {nombre}. Desde el observatorio te mandamos un abrazo enorme Estela y los Destellos.'
+      '[sorpresa] Les tres Grans Estrelles s\'han ajuntat en una de sola! Feia segles que no brillava així.',
+      '[hablar] Has corregut amb en Kirby, has caçat un Meowth, has tocat l\'ocarina, has guanyat una cursa, has aspirat Boos... i has fet rendir en Bowser!',
+      '[mano] Les estrelles et volen donar les gràcies. Mentre les buscaves, han deixat un regal a casa teva.',
+      '[hablar] És {escondite}. Busca una cosa amb tres estrelles a dins... i que no te la prengui en Bowser, que encara ronda per aquí.',
+      '[mano] Bon Nadal, {nombre}. Des de l\'observatori, l\'Estela i els Destells t\'enviem una abraçada enorme.'
     ],
     paginaRegalo: 2,
     creditos: {
       bloques: [
-        { titulo: 'Con muchísimo cariño', lineas: ['Idea, guion y escondites: Alex', 'Probadoras oficiales: Kira y Nala'] },
-        { titulo: 'Personajes y mundos', lineas: ['Animal Crossing, Super Mario Galaxy,', 'Kirby, Pokémon Rubí y Zafiro,', 'Zelda: The Minish Cap, Mario Kart:', 'Super Circuit, Luigi\'s Mansion y', 'Mario & Luigi: Superstar Saga', 'son de Nintendo, HAL Laboratory,', 'Game Freak, Capcom y AlphaDream.', 'Este juego es un regalo casero', 'y no se vende.'] },
-        { titulo: 'Sprites (The Spriters Resource)', lineas: ['Lolee, GamingGirl73, A.J. Nitro,', 'Polar Koala, voliol, RetroniGamer,', 'Smartypanda, Aquatics64,', 'maxuwl & boo, Jackster, Barubary,', 'Sonikku, EternalLight, Marnic,', 'Chaotic Death, spriterlicous,', 'Waluigi_09, Mr.C, BlueYoshi,', 'Colton, Mario Maker 69420', 'y Johnnie Electronic.', '¡Gracias por compartirlos!'] },
-        { titulo: 'Y sobre todo', lineas: ['Gracias por jugar, {nombre}.', 'Ahora ve a abrir tu regalo.'] }
+        { titulo: 'Amb moltíssim amor', lineas: ['Idea, guió i amagatalls: Alex', 'Provadores oficials: Kira i Nala'] },
+        { titulo: 'Personatges i mons', lineas: ['Animal Crossing, Super Mario Galaxy,', 'Kirby, Pokémon Rubí i Safir,', 'Zelda: The Minish Cap, Mario Kart:', 'Super Circuit, Luigi\'s Mansion i', 'Mario & Luigi: Superstar Saga', 'són de Nintendo, HAL Laboratory,', 'Game Freak, Capcom i AlphaDream.', 'Aquest joc és un regal casolà', 'i no es ven.'] },
+        { titulo: 'Sprites (The Spriters Resource)', lineas: ['Lolee, GamingGirl73, A.J. Nitro,', 'Polar Koala, voliol, RetroniGamer,', 'Smartypanda, Aquatics64,', 'maxuwl & boo, Jackster, Barubary,', 'Sonikku, EternalLight, Marnic,', 'Chaotic Death, spriterlicous,', 'Waluigi_09, Mr.C, BlueYoshi,', 'Colton, Mario Maker 69420', 'i Johnnie Electronic.', 'Gràcies per compartir-los!'] },
+        { titulo: 'I sobretot', lineas: ['Gràcies per jugar, {nombre}.', 'Ara ves a obrir el teu regal.'] }
       ],
-      cierre: '¡Feliz Navidad, {nombre}!'
+      cierre: 'Bon Nadal, {nombre}!'
     }
   },
 
@@ -51,192 +51,207 @@ window.CONFIG = {
   // Estela: hablar, mano, sorpresa, quieta
   intro: {
     canela: [
-      '[saluda] ¡Atención, atención! ¡Buenos días a todo el mundo! Bueno, a todo el mundo no... ¡Buenos días, {nombre}!',
-      '[charla] Os habla Canela, desde la oficina de esta casa, con un aviso muy importante.',
-      '[sorpresa] Anoche, mientras todos dormían, cayeron del cielo tres estrellas enormes. ¡PUM! ¡PUM! ¡Y PUM!',
-      '[risa] Las gatitas ni se inmutaron, pero yo casi me echo el café por encima. ¡Ay, qué susto!',
-      '[feliz] Las estrellas son de una señora muy elegante que vive en el espacio. Quiere hablar contigo.',
-      '[reverencia] Te paso la llamada... ¡Que tengas un día estupendo! ¡Y abrígate, que es diciembre!'
+      '[saluda] Atenció, atenció! Bon dia a tothom! Bé, a tothom no... Bon dia, {nombre}!',
+      '[charla] Us parla la Canela, des de l\'oficina d\'aquesta casa, amb un avís importantíssim.',
+      '[sorpresa] Ahir a la nit, mentre tothom dormia, van caure del cel tres estrelles enormes. PUM! PUM! I PUM!',
+      '[risa] La Kira i la Nala ni es van immutar, però a mi gairebé em cau el cafè per sobre. Ai, quin ensurt!',
+      '[feliz] Les estrelles són d\'una senyora molt elegant que viu a l\'espai. Vol parlar amb tu.',
+      '[reverencia] Et passo la trucada... Que tinguis un dia fantàstic! I abriga\'t, que som al desembre!'
     ],
     estela: [
-      '[mano] Hola, {nombre}. Soy Estela. Desde mi observatorio cuido de los Destellos y de las estrellas.',
-      '[sorpresa] Anoche, una lluvia de meteoritos sacudió el observatorio... y tres Grandes Estrellas cayeron hacia tu casa.'
+      '[mano] Hola, {nombre}. Soc l\'Estela. Des del meu observatori tinc cura dels Destells i de les estrelles.',
+      '[sorpresa] Ahir a la nit, una pluja de meteorits va sacsejar l\'observatori... i tres Grans Estrelles van caure cap a casa teva.'
     ],
     // (aquí se ve cómo se rompen)
     estela2: [
-      '[hablar] Con el golpe se partieron por la mitad. Ahora hay seis fragmentos escondidos por tu hogar.',
-      '[mano] Por suerte, unos viejos amigos han venido a ayudarte. Cada uno te guiará hasta un fragmento.',
-      '[hablar] En cada escondite encontrarás una tarjeta con una palabra mágica. Escríbela y el fragmento volverá a brillar.',
-      '[mano] Si te atascas, toca a este Destello y te dará una pista. No hay prisa: las estrellas saben esperar.',
-      '[hablar] Cuando reúnas las tres Grandes Estrellas, te contaré un secreto. Uno muy especial.',
-      '[mano] El primer fragmento cayó cerca de la cocina. Huele a tarta... y a alguien con mucha hambre.'
+      '[hablar] Amb el cop es van partir per la meitat. Ara hi ha sis fragments amagats per casa teva.',
+      '[mano] Per sort, uns vells amics han vingut a ajudar-te. Cadascun et guiarà fins a un fragment.',
+      '[hablar] A cada amagatall hi trobaràs una targeta amb una paraula màgica. Escriu-la i el fragment tornarà a brillar.',
+      '[mano] Si t\'encalles, toca aquest Destell i et donarà una pista. No hi ha pressa: les estrelles saben esperar.',
+      '[hablar] Quan reuneixis les tres Grans Estrelles, t\'explicaré un secret. Un de molt especial.',
+      '[mano] El primer fragment va caure a prop de la cuina. Fa olor de pastís... i d\'algú amb molta gana.'
     ],
-    pista: 'Toca la pantalla para pasar el texto. Cuando termine la historia, se abrirá el observatorio.'
+    pista: 'Toca la pantalla per passar el text. Quan s\'acabi la història, s\'obrirà l\'observatori.'
   },
 
   // ---------------- Fases ----------------
   // codigo: lo que pone la tarjeta (se ignoran mayúsculas, tildes y espacios)
-  // lugar: dónde está la tarjeta. mundo: nombre del mundo. estrella: 1-3 (cada una tiene 2 fragmentos)
+  // lugar: dónde está la tarjeta, empezando por la preposición («a la cuina», «sota l'estora»...).
+  // guia: quién te espera allí, con artículo («en Kirby»). mundo: nombre del mundo. estrella: 1-3 (cada una tiene 2 fragmentos)
   fases: [
     {
-      id: 'kirby', mundo: 'Dream Land', guia: 'Kirby', lugar: 'la cocina', codigo: 'POYO', estrella: 1,
+      id: 'kirby', mundo: 'Dream Land', guia: 'en Kirby', lugar: 'a la cuina', codigo: 'POYO', estrella: 1,
       color: '#ff8fb8',
-      pista: 'Kirby tiene hambre... ¿dónde se guarda la comida? Mira bien por la cocina.',
-      // Objetos del acertijo (sarten, almohada, cepillo) y cuál es el bueno
+      pista: 'En Kirby té gana... on es guarda el menjar? Mira bé per la cuina.',
+      // Objetos del acertijo (sarten, almohada, cepillo) y cuál es el bueno; «nombres» es lo que sale en pantalla
       opciones: ['almohada', 'sarten', 'cepillo'], correcta: 'sarten',
       textos: {
+        nombres: { sarten: 'Paella', almohada: 'Coixí', cepillo: 'Raspall' },
         intro: [
-          '¡Poyo, poyo! «Traducción del idioma Kirby: ¡Hola, {nombre}! ¡Qué ilusión verte por Dream Land!»',
-          '¡Poyo! «Un fragmento de estrella cayó en tu casa, justo donde se hace la comida. Y yo de comida sé MUCHÍSIMO.»',
-          '«Muévete con las flechas, salta con A y aspira con B. Al final del camino te espera un acertijo... ¡y algo para picar!»'
+          'Poyo, poyo! «Traducció de l\'idioma Kirby: Hola, {nombre}! Quina il·lusió veure\'t a Dream Land!»',
+          'Poyo! «Un fragment d\'estrella ha caigut a casa teva, just on es fa el menjar. I jo de menjar en sé MOLTÍSSIM.»',
+          '«Mou-te amb les fletxes, salta amb A i aspira amb B. Al final del camí t\'espera una endevinalla... i alguna cosa per picar!»'
         ],
-        acertijo: '¡Poyo! «Tengo mango pero no soy fruta, me pongo al fuego sin quejarme y en mí se hacen las tortillas. ¡Aspira la respuesta!»',
-        acertijoCorto: 'Tengo mango pero no soy fruta, me pongo al fuego y en mí se hacen las tortillas.',
-        mal: '¡Puaj!',
+        acertijo: 'Poyo! «Tinc mànec però no soc fruita, em poso al foc sense queixar-me i en mi es fan les truites. Aspira la resposta!»',
+        acertijoCorto: 'Tinc mànec però no soc fruita, em poso al foc i en mi es fan les truites.',
+        mal: 'Ecs!',
         bien: [
-          '¡POYO! «¡Una sartén! Eso solo puede significar una cosa: el fragmento está en la cocina.»',
-          '«Busca por la cocina una tarjeta con un código y escríbelo en la siguiente pantalla. Yo te espero aquí merendando.»'
+          'POYO! «Una paella! Això només pot voler dir una cosa: el fragment és a la cuina.»',
+          '«Busca per la cuina una targeta amb un codi i escriu-lo a la pantalla següent. Jo t\'espero aquí berenant.»'
         ],
-        resuelto: ['¡Poyo! «¡Ya resolviste el acertijo! El fragmento está en la cocina: busca la tarjeta y escribe su código.»'],
-        pistaJuego: 'Avanza con ► hasta el final del camino. Si un Waddle Dee te molesta, mantén B para aspirarlo y vuelve a pulsar B para escupirlo.',
-        pistaAcertijo: 'Las tortillas se hacen en una... ¡sartén! Ponte delante de ella y mantén pulsado B.'
+        resuelto: ['Poyo! «Ja has resolt l\'endevinalla! El fragment és a la cuina: busca la targeta i escriu-ne el codi.»'],
+        pistaJuego: 'Avança amb ► fins al final del camí. Si un Waddle Dee et molesta, mantén B per aspirar-lo i torna a prémer B per escopir-lo.',
+        pistaAcertijo: 'Les truites es fan en una... paella! Posa\'t davant seu i mantén premut B.'
       }
     },
     {
-      id: 'pokemon', mundo: 'Ruta 1', guia: 'Meowth', lugar: 'los juguetes de las gatitas', codigo: 'MIAU', estrella: 1,
+      id: 'pokemon', mundo: 'Ruta 1', guia: 'en Meowth', lugar: 'al menjador, entre les joguines de la Kira i la Nala', codigo: 'MIAU', estrella: 1,
       color: '#ffd23f',
-      pista: 'A Meowth le encantan las cosas que brillan... y los juguetes de gato. Busca en el comedor.',
-      // Nombres que salen en LUCHAR → ¿QUIÉN ES? y cuál es el bueno
+      pista: 'Al Meowth li encanten les coses que brillen... i les joguines de gat. Busca al menjador.',
+      // Nombres que salen en LLUITAR → QUI ÉS? y cuál es el bueno
       opciones: ['PIKACHU', 'MEOWTH', 'EEVEE', 'TOGEPI'], correcta: 'MEOWTH',
       textos: {
-        aparece: '¡Un POKéMON salvaje apareció!',
+        aparece: 'Ha aparegut un POKéMON salvatge!',
         pistas: [
-          '¿Pero qué POKéMON es? Solo se ve su silueta...',
-          'Pistas: dice «miau», le chiflan las monedas brillantes y lleva un amuleto dorado en la frente.',
-          'Toca LUCHAR para adivinar quién es.'
+          'Però quin POKéMON és? Només se\'n veu la silueta...',
+          'Pistes: fa «miau», li encanten les monedes brillants i porta un amulet daurat al front.',
+          'Toca LLUITAR per endevinar qui és.'
         ],
-        acierto: ['¡Es MEOWTH! Y parece que no quiere pelea: solo quiere mimos.', '¡Es tu oportunidad! Abre la MOCHILA y lánzale la POKé BALL.'],
-        fallo: ['¡No es {x}! El POKéMON salvaje te mira con cara de «¿en serio?».'],
-        luchar: ['¡No, hombre, no! ¡A un gatito no se le pega! Mejor usa la POKé BALL de la MOCHILA.'],
-        antes: ['¡Espera! Primero averigua quién es: toca LUCHAR y elige su nombre.'],
-        pokemon: ['Tus POKéMON están en casa durmiendo la siesta con las gatitas.'],
-        huir: ['¡No puedes huir! Hay un fragmento de estrella en juego.'],
-        chuche: ['¡Ñam! El POKéMON se ha zampado la chuche de atún... y ahora te mira con ojitos.'],
-        atrapado: ['¡Ya está! ¡MEOWTH atrapado!', 'Se registrarán los datos de MEOWTH en la POKéDEX.'],
-        dexInfo: ['Nº 052', 'MEOWTH', 'POKéMON Gato', 'ALT. 0,4 m', 'PESO 4,2 kg'],
+        acierto: ['És MEOWTH! I sembla que no vol baralla: només vol moixaines.', 'És la teva oportunitat! Obre la MOTXILLA i llança-li la POKé BALL.'],
+        fallo: ['No és {x}! El POKéMON salvatge et mira amb cara de «de debò?».'],
+        luchar: ['No, dona, no! A un gatet no se li pega! Millor fes servir la POKé BALL de la MOTXILLA.'],
+        antes: ['Espera! Primer esbrina qui és: toca LLUITAR i tria el seu nom.'],
+        pokemon: ['Els teus POKéMON són a casa fent la migdiada amb la Kira i la Nala.'],
+        huir: ['No pots fugir! Hi ha un fragment d\'estrella en joc.'],
+        chuche: ['Nyam! El POKéMON s\'ha cruspit la llaminadura de tonyina... i ara et mira amb ulls de xai.'],
+        atrapado: ['Fet! MEOWTH capturat!', 'Les dades de MEOWTH es registraran a la POKéDEX.'],
+        dexInfo: ['Núm. 052', 'MEOWTH', 'POKéMON Gat', 'ALÇ. 0,4 m', 'PES 4,2 kg'],
         pokedex: [
-          'Le encantan las cosas redondas y brillantes. Por la noche sale a buscarlas y se las lleva a su escondite.',
-          'Este ejemplar encontró un fragmento de estrella y lo escondió donde más le gusta jugar: entre los juguetes de las gatitas, en el comedor.'
+          'Li encanten les coses rodones i brillants. De nit surt a buscar-les i se les emporta al seu amagatall.',
+          'Aquest exemplar va trobar un fragment d\'estrella i el va amagar on més li agrada jugar: entre les joguines de la Kira i la Nala, al menjador.'
         ],
-        pistaQuien: 'Dice «miau» y lleva un amuleto en la frente... ¡es un gato! Toca LUCHAR y elige MEOWTH.',
-        pistaBall: 'Toca MOCHILA y luego POKé BALL.'
+        pistaQuien: 'Fa «miau» i porta un amulet al front... és un gat! Toca LLUITAR i tria MEOWTH.',
+        pistaBall: 'Toca MOTXILLA i després POKé BALL.'
       }
     },
     {
-      id: 'zelda', mundo: 'Hyrule', guia: 'Link y Navi', lugar: 'debajo del felpudo', codigo: 'HYRULE', estrella: 2,
+      id: 'zelda', mundo: 'Hyrule', guia: 'en Link i la Navi', lugar: 'sota l\'estora de l\'entrada', codigo: 'HYRULE', estrella: 2,
       color: '#5fd068',
-      pista: '¡Hey, listen! Los mejores secretos de Hyrule están bajo los pies... justo al entrar en casa.',
+      pista: 'Hey, listen! Els millors secrets de Hyrule són sota els peus... just en entrar a casa.',
       // Canción que abre el cofre (A, D=▼, R=►, L=◄, U=▲). Por defecto, la Nana de Zelda.
       cancion: ['L', 'U', 'R', 'L', 'U', 'R'],
       textos: {
-        lugarJuego: 'Casa de Link',
+        lugarJuego: 'Casa d\'en Link',
         intro: [
-          '¡Hey, listen! ¡Hola, {nombre}! Soy Navi, el hada de Link.',
-          'Un fragmento de estrella cayó del cielo y se coló en casa de Link. ¡Y Link lo ha guardado en un cofre!',
-          'Pero el muy despistado lo selló con magia y ahora no hay quien lo abra... Toca el suelo para mover a Link y acércate al cofre de la alfombra.'
+          'Hey, listen! Hola, {nombre}! Soc la Navi, la fada d\'en Link.',
+          'Un fragment d\'estrella ha caigut del cel i s\'ha colat a casa d\'en Link. I en Link l\'ha guardat en un cofre!',
+          'Però el molt despistat l\'ha segellat amb màgia i ara no hi ha qui l\'obri... Toca el terra per moure en Link i acosta\'t al cofre de la catifa.'
         ],
-        ayuda: 'Toca el suelo para mover a Link. Toca el cofre para examinarlo.',
+        ayuda: 'Toca el terra per moure en Link. Toca el cofre per examinar-lo.',
         cofre: [
-          'El cofre está sellado con magia antigua. Tiene algo grabado en la tapa:',
-          '«Solo me abriré con la nana que se canta a la princesa de Hyrule.»',
-          '¡Hey, listen! ¡Eso es cosa de la ocarina! Toca los botones en el orden correcto.'
+          'El cofre està segellat amb màgia antiga. Té una cosa gravada a la tapa:',
+          '«Només m\'obriré amb la cançó de bressol que es canta a la princesa de Hyrule.»',
+          'Hey, listen! Això és cosa de l\'ocarina! Toca els botons en l\'ordre correcte.'
         ],
-        tituloOcarina: 'Toca la ocarina',
-        ocarinaAyuda: 'La nana de la princesa...',
-        falloOcarina: ['Mmm... esa melodía no le hace ni cosquillas al cofre. ¡Prueba otra vez!'],
-        ayudaOcarina: ['¡Hey, listen! Te dejo la partitura en el pentagrama. Solo tienes que seguirla.'],
-        cancionOk: ['¡Has tocado la Nana de Zelda!', 'El sello mágico se deshace...'],
+        tituloOcarina: 'Toca l\'ocarina',
+        ocarinaAyuda: 'La cançó de bressol de la princesa...',
+        falloOcarina: ['Mmm... aquesta melodia no li fa ni pessigolles al cofre. Torna-ho a provar!'],
+        ayudaOcarina: ['Hey, listen! Et deixo la partitura al pentagrama. Només l\'has de seguir.'],
+        cancionOk: ['Has tocat la Cançó de bressol de Zelda!', 'El segell màgic es desfà...'],
         bien: [
-          '¡Has conseguido un fragmento de estrella! Bueno... la mitad de uno. La otra mitad está en tu casa de verdad.',
-          '¡Hey, listen! En Hyrule los secretos se esconden siempre en el mismo sitio: justo donde se limpian las botas al entrar.',
-          '¡Busca DEBAJO DEL FELPUDO de la entrada! Allí hay una tarjeta con el código.'
+          'Has aconseguit un fragment d\'estrella! Bé... la meitat d\'un. L\'altra meitat és a casa teva de veritat.',
+          'Hey, listen! A Hyrule els secrets s\'amaguen sempre al mateix lloc: just on et neteges les botes en entrar.',
+          'Busca SOTA L\'ESTORA de l\'entrada! Hi ha una targeta amb el codi.'
         ],
-        resuelto: ['¡Hey, listen! La tarjeta está debajo del felpudo de la entrada. ¡Escribe su código!'],
-        pistaJuego: 'Toca el suelo para que Link ande y luego toca el cofre que hay sobre la alfombra.',
-        pistaOcarina: 'Es la Nana de Zelda: ◄ ▲ ► ◄ ▲ ►  (izquierda, arriba, derecha; y otra vez).'
+        resuelto: ['Hey, listen! La targeta és sota l\'estora de l\'entrada. Escriu-ne el codi!'],
+        pistaJuego: 'Toca el terra perquè en Link camini i després toca el cofre que hi ha sobre la catifa.',
+        pistaOcarina: 'És la Cançó de bressol de Zelda: ◄ ▲ ► ◄ ▲ ►  (esquerra, amunt, dreta; i un altre cop).'
       }
     },
     {
-      id: 'mariokart', mundo: 'Circuito Mario', guia: 'Lakitu', lugar: 'el garaje', codigo: 'TURBO', estrella: 2,
+      id: 'mariokart', mundo: 'Circuit Mario', guia: 'en Lakitu', lugar: 'al garatge', codigo: 'TURBO', estrella: 2,
       color: '#e8455a',
-      pista: 'Todo buen piloto guarda su kart en el mismo sitio. ¡Al garaje, a toda pastilla!',
+      pista: 'Tot bon pilot guarda el kart al mateix lloc. Cap al garatge, a tota pastilla!',
       textos: {
         intro: [
-          '¡Hola, {nombre}! Soy Lakitu, el juez de pista. Me han dicho que eres la mejor piloto de la casa...',
-          'Un fragmento de estrella cayó en el Circuito Mario y solo se lo daré a quien gane la carrera. ¡Pilotarás a Yoshi!',
-          'Mantén ◄ o ► para girar; Yoshi acelera solo. Si coges una caja ?, toca el champiñón y... ¡TURBO!',
-          'Una sola vuelta. ¿Lista? ¡Atenta al semáforo!'
+          'Hola, {nombre}! Soc en Lakitu, el jutge de pista. M\'han dit que ets la millor pilot de la casa...',
+          'Un fragment d\'estrella ha caigut al Circuit Mario i només el donaré a qui guanyi la cursa. Pilotaràs en Yoshi!',
+          'Mantén ◄ o ► per girar; en Yoshi accelera sol. Agafa les caixes ? i toca el botó de la dreta per fer servir l\'objecte que et toqui.',
+          'Compte amb els plàtans de la pista, que fan relliscar! Les closques i el llamp els treuen del mig, i amb l\'estrella ni els notaràs.',
+          'Una sola volta. A punt? Atenta al semàfor!'
         ],
-        rescate: '¡Lakitu al rescate!',
+        rescate: 'En Lakitu al rescat!',
+        botonObjeto: 'OBJECTE',
         bien: [
-          '¡Increíble! ¡Primer puesto! Yoshi está tan contento que se ha comido tres plátanos de la emoción.',
-          'Toma el fragmento de estrella... Bueno, la mitad. La otra mitad la tiene guardada otro gran piloto.',
-          'Todo buen piloto deja su kart en el mismo sitio al acabar la carrera: ¡en el GARAJE! Allí te espera una tarjeta con el código.'
+          'Increïble! Primer lloc! En Yoshi està tan content que s\'ha menjat tres plàtans de l\'emoció.',
+          'Té, el fragment d\'estrella... Bé, la meitat. L\'altra meitat la guarda un altre gran pilot.',
+          'Tot bon pilot deixa el kart al mateix lloc en acabar la cursa: al GARATGE! Allà t\'espera una targeta amb el codi.'
         ],
-        resuelto: ['¡La tarjeta te espera en el garaje! Escribe su código, campeona.'],
-        pistaCarrera: 'Mantén ◄ o ► para girar. Yoshi acelera solo y, si no tocas nada, se endereza hacia la carretera. Si te pierdes, Lakitu te recoge.'
+        resuelto: ['La targeta t\'espera al garatge! Escriu-ne el codi, campiona.'],
+        pistaCarrera: 'Mantén ◄ o ► per girar. En Yoshi accelera sol i, si no toques res, s\'endreça cap a la carretera. Les caixes ? donen objectes: toca el botó de la dreta per fer-los servir. Si et perds, en Lakitu et recull.'
       }
     },
     {
-      id: 'luigi', mundo: 'Mansión Encantada', guia: 'Luigi y el Profesor E. Gadd', lugar: 'la habitación de matrimonio', codigo: 'BOO', estrella: 3,
+      id: 'luigi', mundo: 'Mansió Encantada', guia: 'en Luigi i el professor E. Gadd', lugar: 'a l\'habitació de matrimoni', codigo: 'BOO', estrella: 3,
       color: '#7be0a0',
-      pista: 'Los fantasmas se esconden donde se duerme. Apaga la luz y entra sin miedo... bueno, con un poco.',
+      pista: 'Els fantasmes s\'amaguen on es dorm. Apaga el llum i entra-hi sense por... bé, amb una mica.',
       textos: {
-        lugarJuego: 'Casa de los hermanos',
+        lugarJuego: 'Casa dels germans',
         intro: [
-          '¡Ah, hola, {nombre}! Soy el Profesor E. Gadd, el mayor experto en fantasmas del Reino Champiñón.',
-          'Tres Boos se han colado en casa de Mario y Luigi, ¡y uno se ha llevado un fragmento de estrella!',
-          'Luigi ha venido con mi Poltergust... aunque está temblando como un flan.',
-          'Los Boos odian la luz. Mueve la linterna con el dedo y, cuando ilumines a uno, mantén la luz encima hasta que Luigi lo aspire.',
-          'Ah, y una cosa... ¡los Boos siempre apagan la luz!'
+          'Ah, hola, {nombre}! Soc el professor E. Gadd, el més gran expert en fantasmes del Regne Xampinyó.',
+          'Tres Boos s\'han colat a casa d\'en Mario i en Luigi, i un s\'ha endut un fragment d\'estrella!',
+          'En Luigi ha vingut amb la meva Poltergust... tot i que tremola com un flam.',
+          'Els Boos odien la llum. Mou la llanterna amb el dit i, quan n\'il·luminis un, mantén-hi la llum a sobre fins que en Luigi l\'aspiri.',
+          'Ah, i una cosa... els Boos sempre apaguen el llum!'
         ],
-        apagon: ['¡Mamma mia! ¡Se ha ido la luz! {nombre}, mueve la linterna con el dedo... ¡y escucha las risitas!'],
-        ayuda: 'Arrastra el dedo para mover la linterna. ¡Pilla a los 3 Boos!',
+        apagon: ['Mamma mia! S\'ha anat el llum! {nombre}, mou la llanterna amb el dit... i escolta les rialletes!'],
+        ayuda: 'Arrossega el dit per moure la llanterna. Atrapa els 3 Boos!',
         bien: [
-          '¡Fantástico! ¡Los tres Boos dentro de la Poltergust! Luigi casi se desmaya, pero ha sido muy valiente.',
-          'Al aspirarlos ha caído esto: medio fragmento de estrella. La otra mitad está en tu casa de verdad.',
-          'Y ya sabes dónde se esconden los fantasmas: donde se duerme. Ve a la HABITACIÓN DE MATRIMONIO, apaga la luz... y busca la tarjeta con el código. ¡Sin miedo!'
+          'Fantàstic! Els tres Boos dins la Poltergust! En Luigi gairebé es desmaia, però ha estat molt valent.',
+          'En aspirar-los ha caigut això: mig fragment d\'estrella. L\'altra meitat és a casa teva de veritat.',
+          'I ja saps on s\'amaguen els fantasmes: on es dorm. Ves a l\'HABITACIÓ DE MATRIMONI, apaga el llum... i busca la targeta amb el codi. Sense por!'
         ],
-        resuelto: ['La tarjeta está en la habitación de matrimonio, a oscuras. ¡Escribe su código!'],
-        pistaJuego: 'Arrastra el dedo por la habitación: la linterna lo sigue. Cuando un Boo se maree, mantén la luz encima hasta que la barra verde se llene. Si oyes «¡jijiji!», mira ahí.'
+        resuelto: ['La targeta és a l\'habitació de matrimoni, a les fosques. Escriu-ne el codi!'],
+        pistaJuego: 'Arrossega el dit per l\'habitació: la llanterna el segueix. Quan un Boo es mareja, mantén-hi la llum a sobre fins que la barra verda s\'ompli. Si sents «jijiji!», mira cap allà.'
       }
     },
     {
-      id: 'bowser', mundo: 'Castillo de Bowser', guia: 'Mario y Luigi', lugar: 'el estudio', codigo: '', estrella: 3,
+      id: 'bowser', mundo: 'Castell de Bowser', guia: 'en Mario i en Luigi', lugar: 'a l\'estudi', codigo: '', estrella: 3,
       color: '#ff9a3c',
-      pista: 'Bowser se ha hecho fuerte en el estudio. ¡Ve allí y plántale cara!',
+      pista: 'En Bowser s\'ha fet fort a l\'estudi. Ves-hi i planta-li cara!',
       textos: {
-        lugarJuego: 'Castillo de Bowser',
+        lugarJuego: 'Castell de Bowser',
         intro: [
-          { q: 'Bowser', t: '¡GRUAJAJAJA! ¿Así que tú eres la tal {nombre}, la que va recogiendo fragmentos de estrella por ahí?' },
-          { q: 'Bowser', t: '¡Pues el último me lo quedo YO! Lo voy a poner en lo alto de mi árbol de Navidad. Quedará precioso. Y terrorífico.' },
-          { q: 'Mario', t: '¡Mamma mia! {nombre}, Bowser se ha encerrado con el fragmento en el ESTUDIO de tu casa.' },
-          { q: 'Luigi', t: 'Ve allí y, cuando estés dentro, avísanos. Nosotros saltamos... ¡tú pulsas los botones!' }
+          { q: 'Bowser', t: 'GRUAJAJAJA! Així que tu ets aquella tal {nombre}, la que va recollint fragments d\'estrella per aquí?' },
+          { q: 'Bowser', t: 'Doncs l\'últim me\'l quedo JO! El posaré a dalt de tot del meu arbre de Nadal. Quedarà preciós. I terrorífic.' },
+          { q: 'Mario', t: 'Mamma mia! {nombre}, en Bowser s\'ha tancat amb el fragment a l\'ESTUDI de casa teva.' },
+          { q: 'Luigi', t: 'Ves-hi i, quan hi siguis, avisa\'ns. Nosaltres saltem... i tu prems els botons!' }
         ],
-        puerta: 'Bowser te espera en el ESTUDIO. Ve allí y, cuando estés dentro, pulsa el botón.',
-        botonEstudio: '¡Ya estoy en el estudio!',
+        puerta: 'En Bowser t\'espera a l\'ESTUDI. Ves-hi i, quan hi siguis, prem el botó.',
+        botonEstudio: 'Ja soc a l\'estudi!',
         combate: [
-          { q: 'Bowser', t: '¡Has venido de verdad! Bueno... ¡pues a pelear! ¡Prepárate para mi aliento de fuego navideño!' },
-          { q: 'Mario', t: 'Pulsa A para que salte yo y B para Luigi. Si vuelves a pulsar justo cuando caemos encima de Bowser, ¡rebotamos y le damos otra vez!' },
-          { q: 'Luigi', t: 'Y cuando escupa fuego, pulsa el botón del que esté en peligro para que salte. ¡El botón brilla cuando toca!' }
+          { q: 'Bowser', t: 'Has vingut de veritat! Doncs... a lluitar! Prepara\'t per al meu alè de foc nadalenc!' },
+          { q: 'Mario', t: 'Prem A perquè salti jo i B perquè salti en Luigi. Si tornes a prémer just quan caiem sobre en Bowser, rebotem i li fem un altre cop!' },
+          { q: 'Luigi', t: 'I quan escupi foc, prem el botó del que estigui en perill just abans que li arribi. Si t\'hi costa, el botó brillarà per avisar-te.' }
+        ],
+        turnoMario: 'Torn d\'en Mario! Prem A per saltar sobre en Bowser.',
+        turnoLuigi: 'Torn d\'en Luigi! Prem B per saltar sobre en Bowser.',
+        otraVez: 'Torna a prémer just en caure sobre en Bowser!',
+        fuegoMario: 'Foc cap a en Mario! Prem A just abans que arribi.',
+        fuegoLuigi: 'Foc cap a en Luigi! Prem B just abans que arribi.',
+        fuegoDoble: 'Dues boles! Prem A o B just abans de cada una.',
+        derrota: [
+          { q: 'Bowser', t: 'GRUAJAJAJA! Fora de combat! Aquest fragment ja és meu!' },
+          { q: 'Mario', t: 'Mamma mia... Tranquil·la, {nombre}, tornem-hi! Aquest cop el botó brillarà just quan toqui prémer.' },
+          { q: 'Luigi', t: 'Som-hi! Aquesta vegada no se\'ns escapa!' }
         ],
         victoria: [
-          { q: 'Bowser', t: '¡GRRR! ¡Vale, vale, me rindo! ¡Toma tu fragmento! Total, mi árbol ya tenía demasiadas luces...' },
-          { q: 'Bowser', t: '... Y oye, {nombre}, que en este estudio hay algo raro. Algo con forma de regalo. No he sido yo, ¿eh? Yo solo pasaba por aquí.' },
-          { q: 'Mario', t: '¡Wahoo! ¡Lo has conseguido, {nombre}! Lleva el último fragmento a Estela. ¡Las estrellas vuelven a estar completas!' }
+          { q: 'Bowser', t: 'GRRR! D\'acord, d\'acord, em rendeixo! Té el teu fragment! Total, el meu arbre ja tenia massa llums...' },
+          { q: 'Bowser', t: '... I escolta, {nombre}, en aquest estudi hi ha una cosa estranya. Una cosa amb forma de regal. No he estat jo, eh? Jo només passava per aquí.' },
+          { q: 'Mario', t: 'Wahoo! Ho has aconseguit, {nombre}! Porta l\'últim fragment a l\'Estela. Les estrelles tornen a estar completes!' }
         ],
-        resuelto: [{ q: 'Mario', t: '¡Bowser ya se ha rendido! Lleva el último fragmento a Estela.' }],
-        pistaCombate: 'Cuando le toque a Mario, pulsa A; a Luigi, B. Vuelve a pulsar justo cuando caiga sobre Bowser (el botón brilla) para darle dos veces. Si Bowser escupe fuego, pulsa el botón del hermano al que apunta para que salte. Aunque falles, los hermanos nunca caen.'
+        resuelto: [{ q: 'Mario', t: 'En Bowser ja s\'ha rendit! Porta l\'últim fragment a l\'Estela.' }],
+        pistaCombate: 'Quan sigui el torn d\'en Mario, prem A; el d\'en Luigi, B. Torna a prémer just quan caigui sobre en Bowser per fer-li dos cops. Quan en Bowser escupi foc, prem el botó del germà a qui apunta just abans que li arribi. Si cauen tots dos, es torna a començar i el botó brillarà per ajudar-te.'
       }
     }
   ],

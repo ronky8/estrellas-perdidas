@@ -70,8 +70,8 @@
       this.build();
     }
     pista() {
-      if (!this.known) return this.tx.pistaQuien || 'Toca LUCHAR y elige quién crees que es.';
-      if (!this.caught) return this.tx.pistaBall || 'Abre la MOCHILA y lanza la POKé BALL.';
+      if (!this.known) return this.tx.pistaQuien || 'Toca LLUITAR i tria qui creus que és.';
+      if (!this.caught) return this.tx.pistaBall || 'Obre la MOTXILLA i llança la POKé BALL.';
       return this.f.pista;
     }
     enter() { if (this.started) return; this.started = true; AUDIO.playMusic('pokemon'); if (this.st === 'intro') setTimeout(() => AUDIO.sfx('battle'), 50); }
@@ -83,16 +83,16 @@
       const w = W(), h = H(), fb = this.fieldBottom(), B = [UI.hintButton(() => showHint(this.pista()))];
       const my = fb + 82, mh = h - my - 10;
       if (this.st === 'menu') {
-        const opts = [['LUCHAR', () => this.luchar()], ['MOCHILA', () => this.mochila()], ['POKéMON', () => this.text(this.tx.pokemon || ['Tus POKéMON están en casa durmiendo la siesta con las gatitas.'], 'menu')], ['HUIR', () => this.text(this.tx.huir || ['¡No puedes huir! Hay un fragmento de estrella en juego.'], 'menu')]];
+        const opts = [['LLUITAR', () => this.luchar()], ['MOTXILLA', () => this.mochila()], ['POKéMON', () => this.text(this.tx.pokemon || ['Els teus POKéMON són a casa fent la migdiada.'], 'menu')], ['FUGIR', () => this.text(this.tx.huir || ['No pots fugir! Hi ha un fragment d\'estrella en joc.'], 'menu')]];
         opts.forEach(([l, fn], k) => B.push(this.opt(12 + (k % 2) * ((w - 24) / 2), my + 8 + Math.floor(k / 2) * (mh / 2 - 4), (w - 24) / 2, mh / 2 - 8, l, fn)));
       } else if (this.st === 'quien') {
         const names = this.f.opciones || ['PIKACHU', 'MEOWTH', 'EEVEE', 'JIGGLYPUFF'];
         names.forEach((n, k) => B.push(this.opt(12 + (k % 2) * ((w - 24) / 2), my + 8 + Math.floor(k / 2) * (mh / 2 - 22), (w - 24) / 2, mh / 2 - 26, n, () => this.guess(n))));
-        B.push(this.opt(12, h - 46, w - 24, 32, 'VOLVER', () => { this.st = 'menu'; this.build(); }));
+        B.push(this.opt(12, h - 46, w - 24, 32, 'TORNA', () => { this.st = 'menu'; this.build(); }));
       } else if (this.st === 'bolsa') {
         B.push(this.opt(12, my + 8, w - 24, 50, 'POKé BALL   x1', () => this.throwBall()));
-        B.push(this.opt(12, my + 66, w - 24, 50, 'CHUCHE DE ATÚN   x3', () => this.text(this.tx.chuche || ['¡Ñam! El POKéMON salvaje se ha comido la chuche... y ahora te mira con ojitos.'], 'menu')));
-        B.push(this.opt(12, h - 46, w - 24, 32, 'VOLVER', () => { this.st = 'menu'; this.build(); }));
+        B.push(this.opt(12, my + 66, w - 24, 50, 'LLAMINADURA   x3', () => this.text(this.tx.chuche || ['Nyam! El POKéMON s\'ha cruspit la llaminadura... i ara et mira amb ulls de xai.'], 'menu')));
+        B.push(this.opt(12, h - 46, w - 24, 32, 'TORNA', () => { this.st = 'menu'; this.build(); }));
       }
       this.buttons = B;
     }
@@ -117,22 +117,22 @@
     }
     luchar() {
       if (!this.known) { this.st = 'quien'; this.build(); return; }
-      this.text(this.tx.luchar || ['¡No, hombre, no! ¡A un gatito no se le pega! Mejor usa una POKé BALL de la MOCHILA.'], 'menu');
+      this.text(this.tx.luchar || ['No, dona, no! A un gatet no se li pega! Millor fes servir una POKé BALL de la MOTXILLA.'], 'menu');
     }
     mochila() { this.st = 'bolsa'; this.build(); }
     guess(n) {
       const ok = norm(n) === norm(this.f.correcta || 'MEOWTH');
-      if (!ok) { AUDIO.sfx('error'); this.text((this.tx.fallo || ['¡No es {x}! El POKéMON salvaje te mira con cara de «¿en serio?».']).map(s => s.replace('{x}', n)), 'menu'); return; }
+      if (!ok) { AUDIO.sfx('error'); this.text((this.tx.fallo || ['No és {x}! El POKéMON salvatge et mira amb cara de «de debò?».']).map(s => s.replace('{x}', n)), 'menu'); return; }
       this.st = 'revelar'; this.stT = 0; this.build(); AUDIO.sfx('cry');
     }
     throwBall() {
-      if (!this.known) { this.text(this.tx.antes || ['¡Espera! Primero averigua quién es. Toca LUCHAR y luego elige su nombre.'], 'menu'); return; }
+      if (!this.known) { this.text(this.tx.antes || ['Espera! Primer esbrina qui és. Toca LLUITAR i després tria el seu nom.'], 'menu'); return; }
       this.st = 'lanzar'; this.stT = 0; this.build(); AUDIO.sfx('whoosh');
     }
     dexStart() { this.st = 'dex'; this.dexT = 0; this.build(); }
     toCode() {
       E.go(new CodeEntry({
-        fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escribe el código de la tarjeta',
+        fase: this.f, skin: SKIN, titulo: this.tx.tituloCodigo || 'Escriu el codi de la targeta',
         onOk: () => E.go(new FragmentGet(this.i), { type: 'star', color: '#fff', dur: 0.8 }),
         onBack: () => E.go(new SCENES.Hub(), { type: 'iris', dur: 0.5 })
       }), { type: 'blinds', color: '#283048', dur: 0.6 });
@@ -140,7 +140,7 @@
 
     onUp() {
       if (this.st === 'texto') return this.textTap();
-      if (this.st === 'intro' && this.t > 2.2) { this.text([this.tx.aparece || '¡Un POKéMON salvaje apareció!'].concat(this.tx.pistas || []), 'menu'); }
+      if (this.st === 'intro' && this.t > 2.2) { this.text([this.tx.aparece || 'Ha aparegut un POKéMON salvatge!'].concat(this.tx.pistas || []), 'menu'); }
       if (this.st === 'dex' && this.dexT > 0.8) { this.dexPage = (this.dexPage || 0) + 1; AUDIO.sfx('next'); if (this.dexPage >= (this.tx.pokedex || ['']).length) this.toCode(); }
     }
 
@@ -148,7 +148,7 @@
       this.t += dt; this.stT += dt;
       if (this.st === 'texto') { const cur = this.queue[0] || ''; const b = Math.floor(this.chars); this.chars = Math.min(cur.length, this.chars + dt * 40); if (Math.floor(this.chars) > b && b % 2 === 0) AUDIO.voice(cur[b], 'beep'); }
       if (this.st === 'intro') { this.slide = Math.max(0, Math.min(1, (this.t - 1.3) / 0.8)); }
-      if (this.st === 'revelar') { this.reveal = Math.min(1, this.stT / 1.2); if (this.stT > 1.6) { this.known = true; this.text(this.tx.acierto || ['¡Es MEOWTH!'], 'menu'); } }
+      if (this.st === 'revelar') { this.reveal = Math.min(1, this.stT / 1.2); if (this.stT > 1.6) { this.known = true; this.text(this.tx.acierto || ['És MEOWTH!'], 'menu'); } }
       if (this.st === 'lanzar') {
         const t = this.stT;
         this.mayF = t < 0.15 ? 1 : t < 0.3 ? 2 : t < 0.6 ? 3 : 0;
@@ -161,7 +161,7 @@
         if (t > 4.6 && !this.caught) {
           this.caught = true; AUDIO.sfx('caught');
           SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
-          this.text(this.tx.atrapado || ['¡Ya está! ¡MEOWTH atrapado!'], () => this.dexStart());
+          this.text(this.tx.atrapado || ['Fet! MEOWTH capturat!'], () => this.dexStart());
         }
       }
       if (this.st === 'dex') this.dexT = (this.dexT || 0) + dt;
@@ -214,17 +214,17 @@
       const name = CONFIG.nombre.toUpperCase();
       let line = '';
       if (this.st === 'texto') line = (this.queue[0] || '').slice(0, Math.floor(this.chars));
-      else if (this.st === 'menu') line = (this.tx.pregunta || '¿Qué debería hacer {n}?').replace('{n}', name);
-      else if (this.st === 'quien') line = this.tx.preguntaQuien || '¿Quién es ese POKéMON?';
-      else if (this.st === 'bolsa') line = '¿Qué quieres usar?';
-      else if (this.st === 'lanzar') line = (this.tx.lanza || '¡{n} lanzó una POKé BALL!').replace('{n}', name);
+      else if (this.st === 'menu') line = (this.tx.pregunta || 'Què hauria de fer {n}?').replace('{n}', name);
+      else if (this.st === 'quien') line = this.tx.preguntaQuien || 'Qui és aquest POKéMON?';
+      else if (this.st === 'bolsa') line = 'Què vols fer servir?';
+      else if (this.st === 'lanzar') line = (this.tx.lanza || '{n} ha llançat una POKé BALL!').replace('{n}', name);
       else if (this.st === 'intro' && it > 2.2) line = '';
       // el texto se parte con el ancho final para que no salte de línea mientras se escribe
       const full = this.st === 'texto' ? (this.queue[0] || '') : line;
       let left = line.length;
       FONT.wrap(full, (w - 36) / ts).slice(0, 8).forEach((l, k) => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; say(c, s, 16, fb + 16 + k * lh, C.white, '#204048', ts); });
       if (this.st === 'texto' && this.chars >= full.length) FONT.draw(c, '▼', w - 30, fb + bh - 26 + (Math.floor(E.t * 4) % 2), '#f86040', { scale: 2 });
-      if (this.st === 'intro' && it > 2.2 && Math.floor(E.t * 2) % 2) say(c, 'Toca para continuar', 16, fb + 16, C.white, '#204048', 2);
+      if (this.st === 'intro' && it > 2.2 && Math.floor(E.t * 2) % 2) say(c, 'Toca per continuar', 16, fb + 16, C.white, '#204048', 2);
       if (['menu', 'quien', 'bolsa'].includes(this.st)) menuBox(c, 6, fb + 82, w - 12, h - fb - 88);
       for (const b of this.buttons) b.draw ? b.draw(c) : UI.drawButton(c, b);
       // entrada de combate (destellos + barras horizontales que se cierran y se abren)
@@ -259,7 +259,7 @@
       DRAW.rrect(c, 24, 50, w - 48, 150, 6, '#d8e8d0'); DRAW.rrect(c, 26, 52, w - 52, 146, 5, '#f0f8e8');
       c.fillStyle = '#e0f0d8'; for (let y = 56; y < 196; y += 6) c.fillRect(28, y, w - 56, 1);
       if (m) { c.save(); c.imageSmoothingEnabled = false; const bob = Math.floor(E.t * 2) % 2; c.drawImage(m, Math.round(w / 2 - m.width * 1.5), 190 - m.height * 3 - bob, m.width * 3, m.height * 3); c.restore(); }
-      const info = this.tx.dexInfo || ['Nº 052', 'MEOWTH', 'POKéMON Gato', 'ALT. 0,4 m', 'PESO 4,2 kg'];
+      const info = this.tx.dexInfo || ['Nº 052', 'MEOWTH', 'POKéMON Gat', 'ALÇ. 0,4 m', 'PES 4,2 kg'];
       FONT.draw(c, info[0] + '  ' + info[1], w / 2, 210, '#404048', { shadow: '#d0c8b0', scale: 2, align: 'center' });
       FONT.draw(c, info[2], w / 2, 238, '#c03028', { align: 'center' });
       FONT.draw(c, info.slice(3).join('    '), w / 2, 254, '#404048', { shadow: '#d0c8b0', align: 'center' });
@@ -268,7 +268,7 @@
       const lines = FONT.wrap(T(pages[p]), (w - 60) / 2);
       DRAW.rrect(c, 22, 276, w - 44, lines.length * 24 + 20, 4, '#e8e0c0');
       lines.forEach((l, k) => FONT.draw(c, l, 32, 286 + k * 24, '#404048', { shadow: '#d0c8b0', scale: 2 }));
-      if (this.dexT > 0.8 && Math.floor(E.t * 2) % 2) FONT.draw(c, (p < pages.length - 1 ? 'Toca para seguir leyendo ▼' : 'Toca para escribir el código ▼'), w / 2, h - 34, '#c03028', { align: 'center' });
+      if (this.dexT > 0.8 && Math.floor(E.t * 2) % 2) FONT.draw(c, (p < pages.length - 1 ? 'Toca per seguir llegint ▼' : 'Toca per escriure el codi ▼'), w / 2, h - 34, '#c03028', { align: 'center' });
       for (const b of this.buttons) b.draw ? b.draw(c) : UI.drawButton(c, b);
     }
   }
