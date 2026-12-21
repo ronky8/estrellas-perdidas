@@ -163,21 +163,64 @@
   // ---------- Voces "animalés" y de diálogo ----------
   // Cada carácter suena como una sílaba corta; el tono depende de la vocal.
   const VOW = { a: 0, e: 3, i: 7, o: -2, u: -4, á: 1, é: 4, í: 8, ó: -1, ú: -3 };
-  // Posición de cada letra en assets/sonidos/animales.wav (24 sílabas de 0,25 s: a e i o u ba ka da fa ga ja ya la ma na ña pa ku ra sa ta wa sha za)
-  const SIL = { a: 0, e: 1, i: 2, o: 3, u: 4, b: 5, v: 5, c: 6, k: 6, d: 7, f: 8, g: 9, h: 10, j: 10, y: 11, l: 12, m: 13, n: 14, ñ: 15, p: 16, q: 17, r: 18, s: 19, ç: 19, t: 20, w: 21, x: 22, z: 23 };
-  function voice(ch, kind = 'canela') {
+  // ---------- Animalés de verdad (Animal Crossing) ----------
+  // assets/sonidos/animales.mp3: las 71 sílabas grabadas del juego (voz de chica), en el orden del silabario japonés,
+  // cada una en una casilla de 0,25 s. El texto catalán se convierte en sílabas "a la japonesa" y suena una por sílaba.
+  const VOC = { a: 0, i: 1, u: 2, e: 3, o: 4 };
+  const FILA = { '': 0, k: 5, s: 10, t: 15, n: 20, h: 25, m: 30, r: 38, g: 46, z: 51, d: 56, b: 61, p: 66 };
+  const ES_VOCAL = c => 'aeiou'.includes(c);
+  function plana(c) { if (c === 'ç') return 's'; if (c === 'ñ') return 'n'; return (c || '').normalize('NFD')[0] || ''; }
+  // Casilla de la sílaba que acaba en la letra txt[i], o -1 si en esta letra no suena nada
+  function silaba(txt, i) {
+    const L = k => plana((txt[k] || '').toLowerCase()), c = L(i), sig = L(i + 1);
+    if (!/[a-z]/.test(c)) return -1;
+    if (!ES_VOCAL(c)) {
+      if (ES_VOCAL(sig) || (c === sig)) return -1;              // suena con la vocal que viene
+      if (c === 'n' && !/[a-z]/.test(sig)) return 45;           // "n" final: ん
+      if (c === 's' && !/[a-z]/.test(sig)) return 12;           // "s" final: す
+      return -1;
+    }
+    if (c === 'u' && /[qg]/.test(L(i - 1)) && /[ei]/.test(sig)) return -1;   // que, qui, gue, gui
+    if (ES_VOCAL(L(i - 1)) && !(L(i - 1) === 'u' && /[qg]/.test(L(i - 2)))) return VOC[c];
+    let j = i - 1; if (L(j) === 'u' && /[qg]/.test(L(j - 1))) j--;
+    let o = L(j), o2 = L(j - 1);
+    if (o === 'h') { if (o2 === 'c') o = 'ch'; else return VOC[c]; }
+    if (o === 'y' && o2 === 'n') o = 'ny';
+    if (o === 'l' && o2 === 'l') o = 'll';
+    if (o === 'x' && o2 === 't') o = 'tx';
+    if (!/[a-z]/.test(o) || o === 'ch' && false) return VOC[c];
+    const v = VOC[c];
+    switch (o) {
+      case 'c': return /[ei]/.test(c) ? FILA.s + v : FILA.k + v;
+      case 'g': return /[ei]/.test(c) ? FILA.z + v : FILA.g + v;
+      case 'j': case 'z': case 'tx': return FILA.z + v;
+      case 'k': case 'q': return FILA.k + v;
+      case 's': case 'x': return FILA.s + v;
+      case 't': case 'ch': return FILA.t + v;
+      case 'd': return FILA.d + v;
+      case 'n': case 'ny': return FILA.n + v;
+      case 'm': return FILA.m + v;
+      case 'f': return FILA.h + v;
+      case 'l': case 'r': return FILA.r + v;
+      case 'b': case 'v': return FILA.b + v;
+      case 'p': return FILA.p + v;
+      case 'y': case 'll': return c === 'a' ? 35 : c === 'u' ? 36 : c === 'o' ? 37 : v;
+      case 'w': return c === 'o' ? 44 : c === 'a' ? 43 : v;
+      default: return v;
+    }
+  }
+  function voice(ch, kind = 'canela', txt, i) {
     if (!ac || muted) return;
     const c = ch.toLowerCase();
     if (!/[a-zà-öø-ÿ0-9]/.test(c)) return;
     const t = ac.currentTime;
     if (kind === 'canela' && buffers.animales) {
-      // "Animalés" como en Animal Crossing: cada letra es una sílaba grabada, acelerada y aguda
-      let k = c.normalize('NFD')[0];
-      if (!(k in SIL)) k = 'aeiou'[c.charCodeAt(0) % 5];
+      const n = txt ? silaba(txt, i) : VOC[plana(c)] ?? -1;
+      if (n < 0) return;
       const s = ac.createBufferSource(), g = ac.createGain();
-      s.buffer = buffers.animales; s.playbackRate.value = 2.05 + Math.random() * 0.25;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.005); g.gain.setValueAtTime(0.9, t + 0.05); g.gain.linearRampToValueAtTime(0, t + 0.075);
-      s.connect(g); g.connect(sfxGain); s.start(t, SIL[k] * 0.25, 0.16);
+      s.buffer = buffers.animales; s.playbackRate.value = 1.12 + Math.random() * 0.12;
+      g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + 0.1); g.gain.linearRampToValueAtTime(0, t + 0.13);
+      s.connect(g); g.connect(sfxGain); s.start(t, n * 0.25 + 0.035, 0.17);
     } else if (kind === 'canela') {
       const base = 620 * Math.pow(2, ((VOW[c] ?? ((c.charCodeAt(0) * 7) % 9 - 3)) + (Math.random() * 2 - 1)) / 12);
       const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();

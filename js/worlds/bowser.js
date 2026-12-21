@@ -87,9 +87,9 @@
     onUp() { if (this.textOn) this.textTap(); }
     pulsar(k) {
       const a = this.at;
-      if (!a) { if (this.turno === k) { this.at = { quien: k, t: 0, genial: false }; this.turnoEspera = null; AUDIO.sfx('jump'); } return; }
+      if (!a) { if (this.turno === k) { this.at = { quien: k, t: 0, genial: false }; this.turnoEspera = null; AUDIO.sfx(AUDIO.hasSfx(k + 'Salto') ? k + 'Salto' : 'jump'); } return; }
       if (a.quien === k && !a.pulsado && a.t >= J.ventana[0] && a.t <= J.ventana[1]) { a.pulsado = true; a.genial = true; }
-      if (a.quien === 'bowser') { const b = a.bolas.find(b => b.obj === k && !b.esquiva && !b.hecho && enVentana(b, a.t)); if (b) { b.esquiva = a.t; AUDIO.sfx('jump'); } }
+      if (a.quien === 'bowser') { const b = a.bolas.find(b => b.obj === k && !b.esquiva && !b.hecho && enVentana(b, a.t)); if (b) { b.esquiva = a.t; AUDIO.sfx(AUDIO.hasSfx(k + 'Salto') ? k + 'Salto' : 'jump'); } }
     }
     get ayuda() { return this.fallos >= 2 || this.derrotas > 0; }
     vivo(k) { return this.pv[k] > 0; }
@@ -104,7 +104,7 @@
     // ---------- lógica ----------
     rating(n, x, y) { this.fx.push({ n, x, y, t: 0 }); }
     golpe() {
-      this.pv.bowser = Math.max(0, this.pv.bowser - GOLPE); this.bHurt = 0.35; this.shake = 0.2; AUDIO.sfx('hit');
+      this.pv.bowser = Math.max(0, this.pv.bowser - GOLPE); this.bHurt = 0.35; this.shake = 0.2; AUDIO.sfx('hit'); AUDIO.sfx('bowserMal');
       this.fx.push({ num: GOLPE, x: this.bx + (this.at && this.at.t > J.cae + 0.1 ? 18 : -4), y: this.suelo - 70, t: 0 });
     }
     update(dt) {
@@ -139,7 +139,7 @@
             b.hecho = true;
             if (b.esquiva) { this.rating(1, b.obj); AUDIO.sfx('genial'); this.fallos = 0; }
             else {
-              this.pv[b.obj] = Math.max(0, this.pv[b.obj] - QUEMADURA); this['h' + b.obj] = 0.8; AUDIO.sfx('ay'); this.fallos++;
+              this.pv[b.obj] = Math.max(0, this.pv[b.obj] - QUEMADURA); this['h' + b.obj] = 0.8; AUDIO.sfx(AUDIO.hasSfx(b.obj + 'Ay') ? b.obj + 'Ay' : 'ay'); this.fallos++;
               this.rating(2, b.obj); this.fx.push({ num: QUEMADURA, x: this.casa[b.obj].x, y: this.casa[b.obj].y - 46, t: 0, malo: true });
             }
           }
@@ -169,14 +169,14 @@
       this.at = { quien: 'bowser', t: 0, bolas, fin: Math.max(...bolas.map(b => b.llega)) + F.tras, sopla: bolas[bolas.length - 1].sale + 0.7 };
     }
     derrota() {
-      this.at = null; this.st = 'derrota'; this.derrotas++; AUDIO.sfx('rugido');
+      this.at = null; this.st = 'derrota'; this.derrotas++; AUDIO.sfx(AUDIO.hasSfx('bowserRiu') ? 'bowserRiu' : 'rugido');
       this.text(this.tx.derrota || [{ q: 'Bowser', t: 'GRUAJAJA! Una altra vegada serà!' }], () => {
         this.pv.mario = HERMANO_PV; this.pv.luigi = HERMANO_PV; this.pv.bowser = BOWSER_PV; this.fallos = 0;
         this.st = 'combate'; this.turno = 'mario'; this.flash = 1;
       });
     }
     ganar() {
-      this.at = null; this.st = 'victoria'; this.vt = 0; AUDIO.stopMusic(0.3); AUDIO.sfx('rugido');
+      this.at = null; this.st = 'victoria'; this.vt = 0; AUDIO.stopMusic(0.3); AUDIO.sfx(AUDIO.hasSfx('bowserNo') ? 'bowserNo' : 'rugido');
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.save();
       setTimeout(() => { AUDIO.jingle('bowser-victoria', 'star'); this.text(this.tx.victoria || [{ q: 'Bowser', t: 'Em rendeixo!' }], () => this.toFragment()); }, 1600);
     }

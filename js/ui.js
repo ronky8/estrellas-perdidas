@@ -111,8 +111,8 @@
         this.chars = Math.min(total, this.chars + dt * this.th.cps);
         const after = Math.floor(this.chars);
         if (after > before) {
-          const ch = this.pages[this.i].join('')[after - 1];
-          if (after % 2 === 0 || this.th.voice === 'canela') AUDIO.voice(ch, this.o.voice || this.th.voice);
+          const txt = this.pages[this.i].join(''), ch = txt[after - 1];
+          if (after % 2 === 0 || this.th.voice === 'canela') AUDIO.voice(ch, this.o.voice || this.th.voice, txt, after - 1);
         }
       }
     }

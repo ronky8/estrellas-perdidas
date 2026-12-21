@@ -308,8 +308,13 @@ window.CONFIG = {
     // Luigi's Mansion
     jiji: 'assets/sonidos/boo-riu.mp3', clic: 'assets/sonidos/llanterna.mp3', aspira: 'assets/sonidos/poltergust.mp3',
     // Mario & Luigi: Bowser's Inside Story (veu d'en Bowser)
-    rugido: 'assets/sonidos/bowser-rugit.mp3',
-    // Veu "animalès" de la Canela: 24 síl·labes que es reprodueixen accelerades, com a Animal Crossing
-    animales: 'assets/sonidos/animales.wav'
+    rugido: 'assets/sonidos/bowser-rugit.mp3', bowserMal: 'assets/sonidos/bowser-mal.mp3', bowserRiu: 'assets/sonidos/bowser-riu.mp3', bowserNo: 'assets/sonidos/bowser-no.mp3',
+    marioSalto: 'assets/sonidos/mario-salt.mp3', luigiSalto: 'assets/sonidos/luigi-salt.mp3', marioAy: 'assets/sonidos/mario-ai.mp3', luigiAy: 'assets/sonidos/luigi-ai.mp3',
+    // Pokémon (Poké Ball i sons de les 4a gen.; atacs de Rubí/Safir). pkKira0..3 i pkNala0..3 = atacs en l'ordre de la llista
+    pkWhoosh: 'assets/sonidos/pk-llanca.mp3', pkPoof: 'assets/sonidos/pk-surt.mp3', pkAbsorb: 'assets/sonidos/pk-absorbeix.mp3', pkShake: 'assets/sonidos/pk-sacseja.mp3', pkSwallow: 'assets/sonidos/pk-cura.mp3',
+    pkKira0: 'assets/sonidos/pk-atac-rapid.mp3', pkKira1: 'assets/sonidos/pk-mossegada.mp3', pkKira2: 'assets/sonidos/pk-cop-cua.mp3', pkKira3: 'assets/sonidos/pk-mirada.mp3',
+    pkNala0: 'assets/sonidos/pk-esgarrapada.mp3', pkNala1: 'assets/sonidos/pk-bufec.mp3', pkNala2: 'assets/sonidos/pk-coixinets.mp3', pkNala3: 'assets/sonidos/pk-salt.mp3',
+    // Veu "animalès" de la Canela: les síl·labes originals d'Animal Crossing
+    animales: 'assets/sonidos/animales.mp3'
   }
 };

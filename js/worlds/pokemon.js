@@ -4,6 +4,8 @@
 // El campo de batalla va a 1 píxel GBA = 1 píxel virtual (como en la consola), estirado en vertical para el móvil.
 (function () {
   const E = ENGINE;
+  // Sons de Pokémon gravats (pkWhoosh, pkPoof...) si n'hi ha; si no, els sintetitzats
+  const sfxPk = k => { const g = 'pk' + k[0].toUpperCase() + k.slice(1); AUDIO.sfx(AUDIO.hasSfx(g) ? g : k); };
   const W = () => E.VW, H = () => E.VH;
   const { CodeEntry, FragmentGet } = WORLD_KIT;
 
@@ -132,7 +134,8 @@
       if (!this.queue.length) { const n = this.after; this.after = null; if (typeof n === 'function') n(); else { this.st = n || 'menu'; this.build(); } }
     }
     // Animación de un ataque (sin textos): al terminar llama a done
-    animar(who, done) { this.st = 'anim'; this.stT = 0; this.anim = { who, done, hit: false }; this.build(); }
+    // so: el so del moviment (pkKira0..3 / pkNala0..3, segons la posició de l'atac a la llista)
+    animar(who, done, so) { this.st = 'anim'; this.stT = 0; this.anim = { who, done, hit: false, so }; this.build(); }
 
     // ---------- combate ----------
     atacsKira() {
@@ -152,22 +155,23 @@
       ];
     }
     atacar(a) {
+      const so = 'pkKira' + this.atacsKira().findIndex(x => x.nom === a.nom);
       this.text([`La KIRA fa servir ${a.nom}!`], () => this.animar('kira', () => {
         const pages = (a.efecte || []).slice();
         if (this.cansada) pages.push(...(this.tx.cansada || ['La NALA està esgotada de tant jugar! Ara és el moment: llança-li una POKé BALL!']));
         this.text(pages, () => this.tornNala());
-      }));
+      }, so));
     }
     tornNala() {
       if (this.cansada) { this.st = 'menu'; this.build(); return; }
-      const a = pick(this.atacsNala());
-      this.text([`La NALA salvatge fa servir ${a.nom}!`], () => this.animar('nala', () => this.text(a.efecte || [], 'menu')));
+      const llista = this.atacsNala(), a = pick(llista), so = 'pkNala' + llista.indexOf(a);
+      this.text([`La NALA salvatge fa servir ${a.nom}!`], () => this.animar('nala', () => this.text(a.efecte || [], 'menu'), so));
     }
     danyNala() { this.hp.nala = Math.max(CANSADA - 0.08, this.hp.nala - (0.24 + Math.random() * 0.06)); }
     danyKira() { this.hp.kira = Math.max(KIRA_MIN, this.hp.kira - (0.06 + Math.random() * 0.06)); }
     chuche() {
       if (this.chuches <= 0) { this.text(this.tx.sinChuches || ['No et queden llaminadures! La NALA les ha fet desaparèixer totes.'], 'bolsa'); return; }
-      this.chuches--; AUDIO.sfx('swallow');
+      this.chuches--; sfxPk('swallow');
       this.hp.nala = Math.max(CANSADA - 0.08, this.hp.nala - 0.26);
       const pages = (this.tx.chuche || ['Nyam! La NALA s\'ha cruspit la llaminadura de tonyina... i ara et mira amb ulls de xai.']).slice();
       if (this.cansada) pages.push(...(this.tx.cansada || ['La NALA està esgotada de tant jugar! Ara és el moment: llança-li una POKé BALL!']));
@@ -178,7 +182,7 @@
       this.balls--;
       // Funciona si la Nala está cansada; tras dos intentos fallidos, también (que nadie se quede atascada)
       this.exito = this.cansada || this.fallosBall >= 2;
-      this.st = 'lanzar'; this.stT = 0; this.absorbed = false; this.shakeN = 0; this.enemyVis = 1; this.ball = null; this.build(); AUDIO.sfx('whoosh');
+      this.st = 'lanzar'; this.stT = 0; this.absorbed = false; this.shakeN = 0; this.enemyVis = 1; this.ball = null; this.build(); sfxPk('whoosh');
     }
     dexStart() { this.st = 'dex'; this.dexT = 0; this.dexPage = 0; this.build(); }
     toCode() {
@@ -192,7 +196,7 @@
     onUp() {
       if (this.st === 'texto') return this.textTap();
       if (this.st === 'intro' && this.t > 2.2) {
-        this.text([this.tx.aparece || 'La NALA salvatge vol jugar!'].concat(this.tx.envia || ['Endavant, KIRA!']), () => { this.st = 'envio'; this.stT = 0; this.build(); AUDIO.sfx('whoosh'); });
+        this.text([this.tx.aparece || 'La NALA salvatge vol jugar!'].concat(this.tx.envia || ['Endavant, KIRA!']), () => { this.st = 'envio'; this.stT = 0; this.build(); sfxPk('whoosh'); });
       }
       if (this.st === 'dex' && this.dexT > 0.8) { this.dexPage = (this.dexPage || 0) + 1; AUDIO.sfx('next'); if (this.dexPage >= (this.tx.pokedex || ['']).length) this.toCode(); }
     }
@@ -206,27 +210,27 @@
       if (this.st === 'envio') {
         const t = this.stT;
         this.mayF = t < 0.15 ? 1 : t < 0.3 ? 2 : t < 0.6 ? 3 : 0;
-        if (t > 0.75 && !this.kiraFlash) { this.kiraFlash = true; this.flash = 0.4; AUDIO.sfx('poof'); }
+        if (t > 0.75 && !this.kiraFlash) { this.kiraFlash = true; this.flash = 0.4; sfxPk('poof'); }
         this.kiraOut = Math.max(0, Math.min(1, (t - 0.75) / 0.3));
         if (t > 1.15 && !this.kiraCry) { this.kiraCry = true; AUDIO.sfx('cryKira'); }
         if (t > 1.7) { this.st = 'menu'; this.build(); }
       }
       if (this.st === 'anim') {
         const A = this.anim, t = this.stT;
-        if (t > 0.3 && !A.hit) { A.hit = true; AUDIO.sfx(A.who === 'kira' ? 'hit' : 'scratch'); if (A.who === 'kira') this.danyNala(); else this.danyKira(); }
+        if (t > 0.3 && !A.hit) { A.hit = true; AUDIO.sfx(A.so && AUDIO.hasSfx(A.so) ? A.so : A.who === 'kira' ? 'hit' : 'scratch'); if (A.who === 'kira') this.danyNala(); else this.danyKira(); }
         if (t > 1.1) { this.anim = null; A.done(); }
       }
       if (this.st === 'lanzar') {
         const t = this.stT;
         if (t > 0.1 && t < 0.8) { const k = (t - 0.1) / 0.7; this.ball = { k, open: 0 }; }
-        if (t > 0.8 && !this.absorbed) { this.absorbed = true; this.flash = 0.4; AUDIO.sfx('absorb'); }
+        if (t > 0.8 && !this.absorbed) { this.absorbed = true; this.flash = 0.4; sfxPk('absorb'); }
         if (t > 0.8 && t < 2.6) this.enemyVis = Math.max(0, 1 - (t - 0.8) / 0.4);
         if (t > 0.8 && t < 1.2) this.ball = { k: 1, open: 1 };
         if (t > 1.2) this.ball = { k: 1, open: 0, drop: Math.min(1, (t - 1.2) / 0.35) };
         const sacudidas = this.exito ? 3 : 1;
-        for (let s = 0; s < sacudidas; s++) { const ts = 1.8 + s * 0.8; if (t > ts && this.shakeN === s) { this.shakeN++; AUDIO.sfx('shake'); } }
+        for (let s = 0; s < sacudidas; s++) { const ts = 1.8 + s * 0.8; if (t > ts && this.shakeN === s) { this.shakeN++; sfxPk('shake'); } }
         if (!this.exito && t > 2.6 && !this.escapada) {
-          this.escapada = true; this.flash = 0.4; this.enemyVis = 1; this.ball = null; this.fallosBall++; AUDIO.sfx('poof');
+          this.escapada = true; this.flash = 0.4; this.enemyVis = 1; this.ball = null; this.fallosBall++; sfxPk('poof');
           setTimeout(() => AUDIO.sfx('cry'), 250);
           this.text(this.tx.escapa || ['Oh, no! La NALA ha sortit de la POKé BALL d\'un salt!', 'Encara té ganes de jugar. Cansa-la una mica més!'], () => { this.escapada = false; this.st = 'menu'; this.build(); });
         }
