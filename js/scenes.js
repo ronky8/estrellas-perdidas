@@ -515,7 +515,10 @@
       this.buttons = B;
     }
     jump(i) {
-      SAVE.data.intro = true; SAVE.data.hechas = Array.from({ length: i }, (_, k) => k); SAVE.data.actual = i; SAVE.save();
+      SAVE.data.intro = true; SAVE.data.hechas = Array.from({ length: i }, (_, k) => k); SAVE.data.actual = i;
+      // Las fases desde la elegida se vuelven a jugar desde el principio (si no, abrirían ya resueltas)
+      const res = SAVE.data.res || {}; CONFIG.fases.forEach((f, k) => { if (k >= i) delete res[f.id]; }); SAVE.data.res = res;
+      SAVE.save();
       E.pop(); E.go(new Hub(), { type: 'fade' });
     }
     draw(c) {
