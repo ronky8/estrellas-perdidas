@@ -103,7 +103,8 @@
     E.trans = Object.assign({ type: 'fade', color: '#000', dur: 0.45, t: 0, phase: 0, next: scene }, trans);
     AUDIO.sfx(trans.sfx || null);
   };
-  E.push = function (scene) { E.stack.push(scene); scene.enter && scene.enter(); };
+  // Al abrir una capa (pista o modo secreto) la escena de debajo suelta los mandos y queda en pausa
+  E.push = function (scene) { const s = top(); s && s.pausa && s.pausa(); touching.clear(); E.stack.push(scene); scene.enter && scene.enter(); };
   E.pop = function () { const s = E.stack.pop(); s && s.exit && s.exit(); };
   E.top = top;
 
@@ -125,7 +126,7 @@
         E.stack = [tr.next]; tr.next.enter && tr.next.enter();
       } else if (tr.phase === 1 && tr.t >= tr.dur) E.trans = null;
     }
-    for (const s of E.stack) s.update && s.update(E.dt);
+    const act = top(); act && act.update && act.update(E.dt); // solo la de encima: con la pista abierta, el juego espera
     bctx.setTransform(1, 0, 0, 1, 0, 0);
     bctx.globalAlpha = 1;
     for (const s of E.stack) {

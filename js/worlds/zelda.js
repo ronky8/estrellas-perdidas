@@ -100,7 +100,8 @@
     }
     build() {
       const B = [UI.hintButton(() => showHint(this.pista()))];
-      if (this.st === 'ocarina') {
+      // con un texto delante no hay botones: si no, taparían los toques para pasar página
+      if (this.st === 'ocarina' && !this.textOn) {
         const w = W(), h = H(), ks = ['A', 'D', 'R', 'L', 'U'], bw = 46, gap = Math.floor((w - 16 - bw * 5) / 4);
         ks.forEach((k, n) => {
           const b = UI.button(8 + n * (bw + gap), h - 64, bw, 52, k, () => this.nota(k), 'oc');
@@ -122,7 +123,7 @@
     }
 
     // ---------- textos ----------
-    text(pages, next) { this.queue = pages.map(T); this.after = next; this.chars = 0; this.textOn = true; this.build(); }
+    text(pages, next) { this.queue = pages.map(T).flatMap(p => UI.paginar(p, (W() - 36) / 2, 6)); this.after = next; this.chars = 0; this.textOn = true; this.build(); }
     textTap() {
       const cur = this.queue[0]; if (!cur) return;
       if (this.chars < cur.length) { this.chars = 1e9; return; }

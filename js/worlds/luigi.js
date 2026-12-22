@@ -89,7 +89,7 @@
     get luigiPos() { return { x: 188, y: 296 }; }
 
     // ---------- textos ----------
-    text(pages, next) { this.queue = pages.map(T); this.after = next; this.chars = 0; this.textOn = true; }
+    text(pages, next) { this.queue = pages.map(T).flatMap(p => UI.paginar(p, (W() - 40) / 2, 6)); this.after = next; this.chars = 0; this.textOn = true; }
     textTap() {
       const cur = this.queue[0]; if (!cur) return;
       if (this.chars < cur.length) { this.chars = 1e9; return; }
@@ -110,7 +110,7 @@
     update(dt) {
       this.t += dt; this.stT += dt;
       if (this.textOn) { const cur = this.queue[0] || ''; const b = Math.floor(this.chars); this.chars = Math.min(cur.length, this.chars + dt * 40); if (Math.floor(this.chars) > b && b % 2 === 0) AUDIO.voice(cur[b], 'beep'); }
-      if (this.st === 'apagon') { this.oscuro = Math.min(1, this.stT / 0.5); if (this.stT > 1) { this.st = 'juego'; this.stT = 0; this.text(this.tx.apagon || ['Ai, mamma mia! S\'ha anat el llum!'], () => { }); } }
+      if (this.st === 'apagon') { this.oscuro = Math.min(1, this.stT / 0.5); if (this.stT > 1) { this.st = 'juego'; this.stT = 0; this.text(this.tx.apagon || ['Ai, mamma mia! Se n\'ha anat el llum!'], () => { }); } }
       if (this.st === 'luz') { this.oscuro = Math.max(0, 1 - this.stT / 0.8); }
       if (this.st !== 'juego' || this.textOn) return;
       this.ultimoHallazgo += dt;

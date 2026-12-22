@@ -21,6 +21,21 @@
   // {saludo}: «Bon dia» hasta las 12, «Bona tarda» hasta las 19 y «Bona nit» después (y de madrugada).
   const saludo = () => { const h = new Date().getHours(); return h >= 6 && h < 12 ? 'Bon dia' : h >= 12 && h < 19 ? 'Bona tarda' : 'Bona nit'; };
   const T = s => String(s).replace(/\{nombre\}/g, CONFIG.nombre).replace(/\{saludo\}/g, saludo);
+  // Parte un texto en páginas de `max` líneas como mucho, cortando por frases si se puede
+  function paginar(txt, ancho, max) {
+    const cabe = s => FONT.wrap(s, ancho).length <= max;
+    if (cabe(txt)) return [txt];
+    const out = []; let cur = '';
+    for (const f of txt.split(/(?<=[.!?…»]) (?=\S)/)) {
+      const j = cur ? cur + ' ' + f : f;
+      if (cabe(j)) { cur = j; continue; }
+      if (cur) out.push(cur);
+      if (cabe(f)) { cur = f; continue; }
+      const ls = FONT.wrap(f, ancho); while (ls.length > max) out.push(ls.splice(0, max).join(' ')); cur = ls.join(' ');
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
   // Normaliza códigos: sin tildes, mayúsculas, sin espacios
   const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9ÑÇ]/g, '');
 
@@ -169,5 +184,5 @@
   }
 
   window.SAVE = SAVE; window.T = T; window.norm = norm;
-  window.UI = { TextBox, THEMES, button, drawButton, hintButton };
+  window.UI = { paginar, TextBox, THEMES, button, drawButton, hintButton };
 })();

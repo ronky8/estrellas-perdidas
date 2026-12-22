@@ -102,6 +102,7 @@
       }), { type: 'blinds', color: NAVY, dur: 0.6 });
     }
     resize() { this.box && this.box.layout(); this.buttons[0].x = W() - 30; }
+    pausa() { for (const k in this.held) if (this.held[k]) this.release(k); this.touch = {}; this.exit(); }
     exit() { this.inh && this.inh.stop(); this.inh = null; }
 
     // ---------- mandos en pantalla ----------
@@ -180,7 +181,7 @@
       if (K.y >= g) { if (!K.on && K.vy > 60) AUDIO.sfx('land'); K.y = g; K.vy = 0; K.on = true; if (K.puff) this.exhale(); } else K.on = false;
 
       // sonido de aspirar en bucle mientras se mantiene B (si hay archivo grabado)
-      if (K.st === 'aspira' && !this.inh && AUDIO.hasSfx('inhale')) this.inh = AUDIO.loop('inhale', { vol: 0.8 });
+      if (K.st === 'aspira' && !this.inh && AUDIO.hasSfx('inhale')) this.inh = AUDIO.loop('inhale', { vol: 0.5 });
       if (K.st !== 'aspira' && this.inh) { this.inh.stop(); this.inh = null; }
       // --- aspirar ---
       if (K.st === 'aspira') {

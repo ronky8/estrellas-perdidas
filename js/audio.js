@@ -15,10 +15,23 @@
     sfxGain = ac.createGain(); sfxGain.gain.value = 0.6; sfxGain.connect(master);
     for (const [k, url] of Object.entries(CONFIG.sonidos || {})) load(k, url);
   }
+  // Al bloquear el móvil o cambiar de app, silencio; al volver, sigue donde estaba
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+
+  // Iguala el volumen de las grabaciones (cada una viene de un juego distinto): mide las partes que suenan
+  // y calcula la ganancia para llegar al mismo nivel sin que el pico sature.
+  function nivelar(b, objetivo) {
+    const d = b.getChannelData(0), n = Math.max(1, Math.floor(b.sampleRate * 0.05)), v = []; let pico = 0;
+    for (let i = 0; i < d.length; i += n) { let s = 0, m = 0; for (let j = i; j < Math.min(d.length, i + n); j += 2) { const x = Math.abs(d[j]); s += x * x; m++; if (x > pico) pico = x; } v.push(s / m); }
+    const max = Math.max(...v), act = v.filter(x => x > max * 0.03), rms = Math.sqrt(act.reduce((a, x) => a + x, 0) / (act.length || 1));
+    b.gan = rms ? Math.min(objetivo / rms, 1 / pico, 30) : 1;
+    return b;
+  }
+  const NIVEL_SFX = 0.2, NIVEL_MUSICA = 0.16;
   async function load(key, url) {
     try {
       const r = await fetch(url); if (!r.ok) return;
-      buffers[key] = await ac.decodeAudioData(await r.arrayBuffer());
+      buffers[key] = nivelar(await ac.decodeAudioData(await r.arrayBuffer()), NIVEL_SFX);
     } catch (e) { /* si no existe, se usa el sintetizador */ }
   }
 
@@ -146,18 +159,18 @@
     const nada = { rate() { }, vol() { }, stop() { } };
     if (!ac || !buffers[name]) return nada;
     const s = ac.createBufferSource(), g = ac.createGain();
-    s.buffer = buffers[name]; s.loop = true; s.playbackRate.value = rate; g.gain.value = vol;
+    s.buffer = buffers[name]; s.loop = true; s.playbackRate.value = rate; const gan = buffers[name].gan; g.gain.value = vol * gan;
     s.connect(g); g.connect(sfxGain); s.start();
     let parado = false;
     return {
       rate(r) { if (!parado) s.playbackRate.setTargetAtTime(r, ac.currentTime, 0.08); },
-      vol(v) { if (!parado) g.gain.setTargetAtTime(v, ac.currentTime, 0.08); },
+      vol(v) { if (!parado) g.gain.setTargetAtTime(v * gan, ac.currentTime, 0.08); },
       stop(fade = 0.15) { if (parado) return; parado = true; g.gain.setTargetAtTime(0, ac.currentTime, fade / 3); try { s.stop(ac.currentTime + fade + 0.05); } catch (e) { } }
     };
   }
   function playBuf(name, vol = 1) {
     const s = ac.createBufferSource(); s.buffer = buffers[name];
-    const g = ac.createGain(); g.gain.value = vol; s.connect(g); g.connect(sfxGain); s.start();
+    const g = ac.createGain(); g.gain.value = vol * buffers[name].gan; s.connect(g); g.connect(sfxGain); s.start();
   }
 
   // ---------- Voces "animalés" y de diálogo ----------
@@ -248,7 +261,7 @@
       .then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(ab => new Promise((ok, ko) => ac.decodeAudioData(ab, ok, ko)))
       .then(b => {
-        fileBufs.set(id, b);
+        fileBufs.set(id, nivelar(b, NIVEL_MUSICA));
         while (fileBufs.size > MAX_BUFS) fileBufs.delete(fileBufs.keys().next().value);
         return b;
       })
@@ -261,7 +274,7 @@
       if (music !== m) return;
       if (!buf) { if (loop) startSynth(m); else onEnd && onEnd(); return; }
       const s = ac.createBufferSource(); s.buffer = buf; s.loop = loop;
-      s.connect(m.g); s.start();
+      const n = ac.createGain(); n.gain.value = buf.gan; s.connect(n); n.connect(m.g); s.start();
       if (!loop) s.onended = () => { if (music === m) { music = null; onEnd && onEnd(); } };
       m.src = s;
     });

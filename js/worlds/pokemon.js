@@ -125,7 +125,7 @@
     }
     // Cola de textos: muestra páginas y luego pasa al estado 'next' (o llama a una función)
     text(pages, next) {
-      this.queue = pages.map(T).slice(); this.after = next; this.st = 'texto'; this.chars = 0; this.build();
+      this.queue = pages.map(T).flatMap(p => UI.paginar(p, (W() - 36) / 2, 8)); this.after = next; this.st = 'texto'; this.chars = 0; this.build();
     }
     textTap() {
       const cur = this.queue[0]; if (!cur) return;

@@ -89,7 +89,7 @@
     }
 
     // ---------- textos ----------
-    text(pages, next) { this.queue = pages.map(T); this.after = next; this.chars = 0; this.textOn = true; }
+    text(pages, next) { this.queue = pages.map(T).flatMap(p => UI.paginar(p, (W() - 40) / 2, 6)); this.after = next; this.chars = 0; this.textOn = true; }
     textTap() {
       const cur = this.queue[0]; if (!cur) return;
       if (this.chars < cur.length) { this.chars = 1e9; return; }
@@ -178,10 +178,10 @@
       const K = this.K;
       // Motor del kart (grabación de Mario Kart Wii): suena más agudo cuanto más corre
       const conMotor = this.st === 'cuenta' || this.st === 'carrera' || this.st === 'meta';
-      if (conMotor && !this.motor && AUDIO.hasSfx('motor')) this.motor = AUDIO.loop('motor', { vol: 0.35, rate: 0.6 });
+      if (conMotor && !this.motor && AUDIO.hasSfx('motor')) this.motor = AUDIO.loop('motor', { vol: 0.12, rate: 0.6 });
       if (this.motor) {
         if (!conMotor) { this.motor.stop(0.6); this.motor = null; }
-        else { const K = this.K, v = Math.min(1.3, (K.v || 0) / VMAX); this.motor.rate(0.6 + v * 0.75 + (K.turbo > 0 ? 0.15 : 0)); this.motor.vol(this.st === 'meta' ? 0.15 : 0.35); }
+        else { const K = this.K, v = Math.min(1.3, (K.v || 0) / VMAX); this.motor.rate(0.6 + v * 0.75 + (K.turbo > 0 ? 0.15 : 0)); this.motor.vol(this.st === 'meta' ? 0.05 : 0.12); }
       }
       if (this.st === 'cuenta') {
         const n = Math.floor(this.stT);
@@ -228,6 +228,7 @@
       this.st = 'meta'; this.stT = 0; AUDIO.jingle('mariokart-victoria', 'mkMeta');
       SAVE.data.res = SAVE.data.res || {}; SAVE.data.res[this.f.id] = true; SAVE.data.mkTiempo = this.tiempo; SAVE.save();
     }
+    pausa() { this.held = {}; this.touch = {}; this.motor && this.motor.vol(0); }
     exit() { this.motor && this.motor.stop(); this.motor = null; }
     toCode() {
       E.go(new CodeEntry({

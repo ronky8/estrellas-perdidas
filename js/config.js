@@ -215,7 +215,7 @@ window.CONFIG = {
           'Els Boos odien la llum. Mou la llanterna amb el dit i, quan n\'il·luminis un, mantén-hi la llum a sobre fins que en Luigi l\'aspiri.',
           'Ah, i una cosa... els Boos sempre apaguen el llum!'
         ],
-        apagon: ['Mamma mia! S\'ha anat el llum! {nombre}, mou la llanterna amb el dit... i escolta les rialletes!'],
+        apagon: ['Mamma mia! Se n\'ha anat el llum! {nombre}, mou la llanterna amb el dit... i escolta les rialletes!'],
         ayuda: 'Arrossega el dit per moure la llanterna i atrapa tots els Boos!',
         ronda2: ['Bona feina! Però... encara se senten rialles. N\'hi ha quatre més, i aquests són més espavilats: quan la llum se\'ls acosta, s\'aparten!', 'Acosta-t\'hi a poc a poc i, quan s\'aturin, il·lumina\'ls.'],
         granBoo: ['Ui, ui, ui... aquesta rialla tan greu... És el GRAN BOO! És ell qui té el fragment!', 'És molt fort: hauràs d\'aguantar-hi la llum molta estona. S\'escaparà un parell de cops, però la barra no es buida. No et rendeixis!'],

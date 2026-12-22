@@ -71,7 +71,7 @@
     }
 
     // ---------- textos ----------
-    text(pages, next) { this.queue = pages.map(p => typeof p === 'string' ? { t: T(p) } : { q: p.q, t: T(p.t) }); this.after = next; this.chars = 0; this.textOn = true; }
+    text(pages, next) { this.queue = pages.map(p => typeof p === 'string' ? { t: T(p) } : { q: p.q, t: T(p.t) }).flatMap(p => UI.paginar(p.t, (W() - 40) / 2, 6).map(t => ({ q: p.q, t }))); this.after = next; this.chars = 0; this.textOn = true; }
     textTap() {
       const cur = this.queue[0]; if (!cur) return;
       if (this.chars < cur.t.length) { this.chars = 1e9; return; }
@@ -151,6 +151,7 @@
         }
       }
     }
+    pausa() { this.espera = 0; } // al cerrar la pista, el turno vuelve a tener todo su tiempo
     get limiteEspera() { return this.ayuda ? ESPERA_AYUDA : ESPERA; }
     impaciente() {
       const k = this.turno; this.turnoEspera = null; this.espera = 0; this.fallos++;
