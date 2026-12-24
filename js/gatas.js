@@ -1,6 +1,6 @@
 // Huevos de Pascua: la Kira y la Nala, escondidas una vez en cada mundo. Es opcional: nada del juego depende de ellas.
 // Cada mundo puede tener gata() → { id, qui, x, y, w, h } (zona que se puede tocar, en píxeles de pantalla virtual) o null.
-// Las encontradas se guardan en SAVE.data.gates. Con las seis, salen en los créditos (textos en CONFIG.final.gates).
+// Las encontradas se guardan en SAVE.data.gates. Con las seis, salen dibujadas en los créditos, encima del mensaje (CONFIG.final.gates).
 (function () {
   const E = ENGINE, TOTAL = 6, MARGE = 7;
   const fx = [];

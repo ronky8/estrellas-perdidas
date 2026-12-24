@@ -116,7 +116,8 @@
       const cr = F().creditos || {};
       add('Estrelles Perdudes', 'titulo'); add(`Un regal de Nadal per a la {nombre}`, 'sub'); add('', 'gap');
       (cr.bloques || []).forEach(b => { add(b.titulo, 'cab'); b.lineas.forEach(l => add(l)); add('', 'gap'); });
-      if (GATAS.totes()) { L.push({ t: '', kind: 'gates' }); (F().gates || ['La Kira i la Nala', 't\'han acompanyat tota l\'aventura.', 'Miau!']).forEach(l => add(l)); add('', 'gap'); }
+      if (GATAS.totes()) L.push({ t: '', kind: 'gates' }); // el dibujo es el premio por encontrar las seis; el mensaje sale siempre
+      (F().gates || []).forEach(l => add(l)); add('', 'gap');
       add(cr.cierre || 'Bon Nadal, {nombre}!', 'fin');
       this.lineas = L;
       this.buttons = [];
