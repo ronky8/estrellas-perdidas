@@ -45,7 +45,7 @@ window.CONFIG = {
       cierre: 'Bon Nadal, {nombre}!'
     },
     // Solo si ha encontrado las seis gatas escondidas (js/gatas.js). Mensaje para ella en los créditos: una línea por frase corta
-    gates: ['La Kira i la Nala', 't\'han acompanyat tota l\'aventura.', 'I les has trobat totes!']
+    gates: ['La Kira i la Nala t\'han acompanyat', 'durant aquesta experiència,', 't\'estimem molt els 3 ♥']
   },
 
   // ---------------- Intro ----------------
