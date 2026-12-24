@@ -200,7 +200,7 @@
       g.toc = () => {
         this.tocs = (this.tocs || 0) + 1; this.nalaSalt = this.t;
         if (this.tocs % 3) { AUDIO.sfx('cry'); return; }
-        GATAS.troba(g); this.text(this.tx.tocada || ['La NALA s\'ha ofès! Diu que les pessigolles es demanen abans.', 'Però ha fet un ronc petitet... i es pensa que no l\'has sentida.'], 'menu');
+        GATAS.troba(g); this.text(this.tx.tocada || ['La NALA s\'ha ofès! Diu que les pessigolles es demanen abans.', 'Però ha fet un ronroneig petitet... i es pensa que no l\'has sentida.'], 'menu');
       };
       return g;
     }
