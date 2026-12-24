@@ -137,10 +137,10 @@ window.CONFIG = {
         chuche: ['Nyam! La NALA s\'ha cruspit la llaminadura de tonyina... i ara et mira amb ulls de xai.'],
         sinChuches: ['No et queden llaminadures! La NALA les ha fet desaparèixer totes.'],
         atrapado: ['Fet! NALA capturada!', 'Les dades de la NALA es registraran a la POKéDEX.'],
-        dexInfo: ['Núm. 052', 'NALA', 'POKéMON Gat', 'ALÇ. 0,4 m', 'PES 4,2 kg'],
+        dexInfo: ['Núm. 052', 'NALA', 'POKéMON Gat', 'ALÇ. 0,4 m', 'PES 2,9 kg'],
         pokedex: [
-          'Li encanten les coses rodones i brillants. De nit surt a buscar-les i se les emporta al seu amagatall.',
-          'Sempre està jugant a barallar-se amb la KIRA, però al final dormen juntes.',
+          'És molt petiteta i molt juganera.',
+          'Li encanta fer bullying a la KIRA!',
           'Aquest exemplar va trobar un fragment d\'estrella i el va amagar on més li agrada jugar: entre les joguines de la Kira i la Nala, al menjador.'
         ],
         pistaLluita: 'Toca LLUITAR i tria un atac de la KIRA, o dona-li LLAMINADURES a la NALA perquè es cansi de jugar.',
