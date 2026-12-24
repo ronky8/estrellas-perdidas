@@ -2,7 +2,7 @@
 # herramientas, el zip y todo lo que lleva las palabras mágicas o el escondite a la vista.
 tools/
 *.zip
-tarjetas.pdf
+*.pdf
 tarjetas.html
 README.md
 MUSICA-Y-SONIDOS.md

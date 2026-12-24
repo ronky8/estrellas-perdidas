@@ -45,9 +45,10 @@
     e.preventDefault();
     AUDIO.unlock();
     const [x, y] = toV(e);
-    Object.assign(E.ptr, { down: true, x, y, sx: x, sy: y, held: 0 });
+    Object.assign(E.ptr, { down: true, x, y, sx: x, sy: y, held: 0, gata: false });
     if (E.trans) return;
     const sc = top(); if (!sc) return;
+    if (GATAS.toca(sc, x, y)) { E.ptr.gata = true; return; } // una gata escondida se queda el toque
     if (sc.buttons) for (const b of sc.buttons) if (!b.hidden && hit(b, x, y)) { b.pressed = true; }
     sc.onDown && sc.onDown(x, y);
   }
@@ -55,7 +56,7 @@
     if (!E.ptr.down) return;
     const [x, y] = toV(e);
     E.ptr.x = x; E.ptr.y = y;
-    const sc = top(); if (!sc || E.trans) return;
+    const sc = top(); if (!sc || E.trans || E.ptr.gata) return;
     if (sc.buttons) for (const b of sc.buttons) if (b.pressed && !hit(b, x, y)) b.pressed = false;
     sc.onMove && sc.onMove(x, y);
   }
@@ -63,7 +64,7 @@
     if (!E.ptr.down) return;
     const [x, y] = toV(e);
     E.ptr.down = false; E.secretHold = 0;
-    const sc = top(); if (!sc || E.trans) return;
+    const sc = top(); if (!sc || E.trans || E.ptr.gata) return;
     let used = false;
     if (sc.buttons) for (const b of sc.buttons) {
       if (b.pressed && hit(b, x, y) && !b.hidden) { used = true; AUDIO.sfx('tap'); b.onTap && b.onTap(); }
@@ -139,6 +140,7 @@
       }
       s.draw && s.draw(bctx);
     }
+    GATAS.draw(bctx, E.dt);
     if (E.trans) drawTrans(bctx, E.trans);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(buf, 0, 0, E.VW * E.s, E.VH * E.s);

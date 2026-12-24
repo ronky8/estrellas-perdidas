@@ -43,7 +43,9 @@ window.CONFIG = {
         { titulo: 'I sobretot', lineas: ['Gràcies per jugar, {nombre}.', 'Ara ves a obrir el teu regal.'] }
       ],
       cierre: 'Bon Nadal, {nombre}!'
-    }
+    },
+    // Solo si ha encontrado las seis gatas escondidas (js/gatas.js). Mensaje para ella en los créditos: una línea por frase corta
+    gates: ['La Kira i la Nala', 't\'han acompanyat tota l\'aventura.', 'I les has trobat totes!']
   },
 
   // ---------------- Intro ----------------

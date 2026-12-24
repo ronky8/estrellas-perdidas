@@ -116,12 +116,13 @@
       const cr = F().creditos || {};
       add('Estrelles Perdudes', 'titulo'); add(`Un regal de Nadal per a la {nombre}`, 'sub'); add('', 'gap');
       (cr.bloques || []).forEach(b => { add(b.titulo, 'cab'); b.lineas.forEach(l => add(l)); add('', 'gap'); });
+      if (GATAS.totes()) { L.push({ t: '', kind: 'gates' }); (F().gates || ['La Kira i la Nala', 't\'han acompanyat tota l\'aventura.', 'Miau!']).forEach(l => add(l)); add('', 'gap'); }
       add(cr.cierre || 'Bon Nadal, {nombre}!', 'fin');
       this.lineas = L;
       this.buttons = [];
     }
     enter() { AUDIO.playMusic('final'); }
-    alto(l) { return l.kind === 'titulo' ? 40 : l.kind === 'cab' ? 26 : l.kind === 'sub' ? 22 : l.kind === 'gap' ? 18 : l.kind === 'fin' ? 40 : 15; }
+    alto(l) { return l.kind === 'titulo' ? 40 : l.kind === 'cab' ? 26 : l.kind === 'sub' ? 22 : l.kind === 'gap' ? 18 : l.kind === 'fin' ? 40 : l.kind === 'gates' ? 112 : 15; }
     get total() { return this.lineas.reduce((s, l) => s + this.alto(l), 0); }
     // se para cuando «¡Feliz Navidad!» queda a media pantalla
     get fin() { return this.total - 40 + H() * 0.55; }
@@ -129,6 +130,13 @@
       this.dt = dt; const fin = this.fin;
       if (this.y < fin) this.y = Math.min(fin, this.y + dt * (E.ptr.down ? 90 : 22));
       if (this.y >= fin) { this.y = fin; this.terminar(); }
+    }
+    // Premio por encontrar las seis: Kira y Nala juntas, a doble píxel
+    drawGates(c, cx, by) {
+      const K = E.img.pkUmbreonFront, N = E.img.pkMeowth;
+      if (K) c.drawImage(K, Math.round(cx - 6 - K.width * 2), Math.round(by - K.height * 2), K.width * 2, K.height * 2);
+      if (N) c.drawImage(N, Math.round(cx + 10), Math.round(by - N.height * 2), N.width * 2, N.height * 2);
+      GATAS.cor(c, Math.round(cx + 2), Math.round(by - 96 + Math.sin(E.t * 3) * 3), 2);
     }
     terminar() {
       if (this.buttons.length) return;
@@ -149,13 +157,14 @@
       let y = h - this.y;
       for (const l of this.lineas) {
         const a = this.alto(l);
-        if (y > -40 && y < h + 10) {
+        if (y > -112 && y < h + 10) {
           const fade = Math.min(1, Math.max(0, (y - 150) / 50)); c.globalAlpha = fade;
           if (l.kind === 'titulo') FONT.draw(c, l.t, w / 2, y, '#ffe36a', { align: 'center', scale: 2, outline: '#4a2000' });
           else if (l.kind === 'sub') FONT.draw(c, l.t, w / 2, y, '#9fd4ff', { align: 'center', outline: '#070a30' });
           else if (l.kind === 'cab') FONT.draw(c, l.t, w / 2, y + 6, '#ff9ad0', { align: 'center', outline: '#070a30' });
           else if (l.kind === 'fin') FONT.draw(c, l.t, w / 2, y, '#ffe36a', { align: 'center', scale: 2, outline: '#4a2000' });
           else if (l.kind === 'txt') FONT.draw(c, l.t, w / 2, y, '#fff4c2', { align: 'center', outline: '#070a30' });
+          else if (l.kind === 'gates') this.drawGates(c, w / 2, y + 102);
           c.globalAlpha = 1;
         }
         y += a;

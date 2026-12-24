@@ -8,7 +8,7 @@
 
   // Altura del suelo en la franja de Vegetable Valley (coordenadas de la imagen)
   const SEGS = [[0, 290, 84], [290, 340, 68], [340, 548, 84], [548, 636, 68], [636, 706, 84]];
-  const LW = 706;
+  const LW = 706, NALA_X = 562;
   const hAt = x => { for (const [a, b, h] of SEGS) if (x >= a && x < b) return h; return 84; };
   // Vuelo: impulso de cada aleteo y altura máxima (en píxeles de la escena)
   const FLAP = -115, TECHO = 22;
@@ -136,6 +136,13 @@
     release(k) { this.held[k] = false; if (k === 'B' && this.K.st === 'aspira') this.K.st = 'normal'; }
     onUp() { this.box && this.box.tap(); }
 
+    // La Nala asoma por detrás del montículo del final del camino
+    gata() {
+      if (this.box || this.estado !== 'play') return null;
+      const x = (NALA_X - Math.round(this.cam)) * 2;
+      return x < 0 || x > W() ? null : { id: 'kirby', qui: 'nala', x: x - 20, y: (this.sy() + 54) * 2, w: 40, h: 30 };
+    }
+
     gy(x) { return this.sy() + hAt(x); }
     sy() { return Math.round(AH() * 0.38); }
 
@@ -256,6 +263,7 @@
         const px = -Math.round(cam * 0.3) % 360;
         for (let x = px; x < w; x += 360) c.drawImage(bg, x, fy);
       } else { c.fillStyle = '#a8e0f8'; c.fillRect(0, 0, w, h); }
+      GATAS.icona(c, 'nala', NALA_X - cam, sy + 72 + (GATAS.trobada('kirby') ? -4 : 0), false, 2);
       // suelo
       if (gr) c.drawImage(gr, -cam, sy);
       c.fillStyle = '#183818'; c.fillRect(0, sy + 136, w, h - sy - 136);

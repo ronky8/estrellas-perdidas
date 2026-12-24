@@ -1,15 +1,15 @@
 // Funciona sin conexión: guarda todos los archivos la primera vez.
 // Sube VERSION cada vez que cambies algo para que el móvil descargue lo nuevo.
-const VERSION = 'ep-9';
+const VERSION = 'ep-10';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'js/config.js', 'js/font.js', 'js/audio.js', 'js/engine.js', 'js/sprites.js', 'js/ui.js', 'js/scenes.js', 'js/main.js',
+  'js/config.js', 'js/font.js', 'js/audio.js', 'js/engine.js', 'js/sprites.js', 'js/ui.js', 'js/scenes.js', 'js/main.js', 'js/gatas.js',
   'js/worlds/comun.js', 'js/worlds/kirby.js', 'js/worlds/pokemon.js', 'js/worlds/zelda.js', 'js/worlds/mariokart.js', 'js/worlds/luigi.js', 'js/worlds/bowser.js', 'js/final.js',
   'assets/bowser/fondo.png', 'assets/bowser/mario.png', 'assets/bowser/luigi.png', 'assets/bowser/bowser.png', 'assets/bowser/fuego.png', 'assets/bowser/valoracion.png',
   'assets/luigi/casa.png', 'assets/luigi/luigi.png', 'assets/luigi/boo.png', 'assets/luigi/gadd.png',
   'assets/mariokart/circuito.png', 'assets/mariokart/fondo.png', 'assets/mariokart/yoshi.png', 'assets/mariokart/lakitu.png', 'assets/mariokart/objetos.png',
   'assets/zelda/link.png', 'assets/zelda/casa.png', 'assets/zelda/cofre.png',
-  'assets/pokemon/fondo.png', 'assets/pokemon/meowth.png', 'assets/pokemon/umbreon-espalda.png', 'assets/pokemon/may.png', 'assets/pokemon/ball.png',
+  'assets/pokemon/fondo.png', 'assets/pokemon/meowth.png', 'assets/pokemon/umbreon-espalda.png', 'assets/pokemon/umbreon.png', 'assets/pokemon/icona-kira.png', 'assets/pokemon/icona-nala.png', 'assets/pokemon/may.png', 'assets/pokemon/ball.png',
   'assets/intro/estela.png', 'assets/intro/canela.png',
   'assets/kirby/kirby.png', 'assets/kirby/waddle.png', 'assets/kirby/suelo.png', 'assets/kirby/fondo.png',
   'assets/musica/plaza.mp3', 'assets/musica/espacio.mp3', 'assets/musica/observatorio.mp3', 'assets/musica/kirby.mp3', 'assets/musica/pokemon.mp3', 'assets/musica/zelda.mp3', 'assets/musica/zelda-nana.mp3', 'assets/musica/mariokart.mp3', 'assets/musica/luigi.mp3', 'assets/musica/bowser.mp3', 'assets/musica/final.mp3', 'assets/musica/fragmento.mp3', 'assets/musica/gran-estrella.mp3', 'assets/musica/pokemon-victoria.mp3', 'assets/musica/mariokart-victoria.mp3', 'assets/musica/mariokart-estrella.mp3', 'assets/musica/luigi-victoria.mp3', 'assets/musica/bowser-victoria.mp3',

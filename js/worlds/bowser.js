@@ -85,6 +85,9 @@
       for (const k of ['mario', 'luigi']) { const p = this.pads[k]; if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) { this.pulsar(k); this.padT = this.padT || {}; this.padT[k] = 0.15; } }
     }
     onUp() { if (this.textOn) this.textTap(); }
+    // Al ganar, la Nala se pasea por delante como si el castillo fuera suyo
+    get nalaPos() { return { x: Math.round((this.t - this.nalaT) * 22 % (W() + 60)) - 30, y: this.suelo + 20 }; }
+    gata() { if (this.nalaT === undefined) return null; const p = this.nalaPos; return { id: 'bowser', qui: 'nala', x: p.x - 12, y: p.y - 20, w: 24, h: 20 }; }
     pulsar(k) {
       const a = this.at;
       if (!a) { if (this.turno === k) { this.at = { quien: k, t: 0, genial: false }; this.turnoEspera = null; AUDIO.sfx(AUDIO.hasSfx(k + 'Salto') ? k + 'Salto' : 'jump'); } return; }
@@ -231,6 +234,7 @@
         c.globalAlpha = 1;
         if (this.ventanaAbierta(k) && this.ayuda && a && Math.floor(this.t * 8) % 2) FONT.draw(c, '!', Math.round(p.x), Math.round(p.y - ch - 12), '#ffe36a', { align: 'center', scale: 2, outline: '#282018' });
       }
+      if ((this.st === 'victoria' && this.vt > 1.1) || this.st === 'fin') { if (this.nalaT === undefined) this.nalaT = this.t; const p = this.nalaPos; GATAS.icona(c, 'nala', p.x, p.y, true, 6); }
       // bola de fuego
       if (a && a.quien === 'bowser') for (const b of a.bolas) {
         if (a.t < b.sale) continue;

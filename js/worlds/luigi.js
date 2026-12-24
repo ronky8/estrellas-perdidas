@@ -86,6 +86,7 @@
     // geometría: la casa se centra en horizontal bajo el marcador
     get ox() { return Math.round((W() - 376) / 2); }
     get oy() { return 34; }
+    get kiraPos() { return { x: 126, y: 250 }; } // la Kira duerme en la alfombra: sale al enfocarla un momento
     get luigiPos() { return { x: 188, y: 296 }; }
 
     // ---------- textos ----------
@@ -115,6 +116,8 @@
       if (this.st !== 'juego' || this.textOn) return;
       this.ultimoHallazgo += dt;
       const L = this.luz, P = this.luigiPos;
+      const Q = this.kiraPos; this.kiraT = Math.hypot(Q.x - L.x, Q.y - 9 - L.y) < RADIO - 14 ? (this.kiraT || 0) + dt : 0;
+      if (this.kiraT > 0.5 && !this.kiraVista) { this.kiraVista = true; GATAS.troba({ id: 'luigi', qui: 'kira', x: this.ox + Q.x - 12, y: this.oy + Q.y - 22, w: 24, h: 22 }); }
       for (const b of this.boos) {
         b.t += dt;
         if (b.st === 'cogido') continue;
@@ -175,6 +178,7 @@
       const w = W(), h = H(), ox = this.ox, oy = this.oy;
       c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
       const casa = E.img.luCasa; if (casa) c.drawImage(casa, ox, oy);
+      if (this.st === 'juego') GATAS.icona(c, 'kira', ox + this.kiraPos.x, oy + this.kiraPos.y, false, 2);
       // Boos
       const B = E.img.luBoo;
       if (B) for (const b of this.boos) {
@@ -206,6 +210,10 @@
       }
       // oscuridad con el círculo de la linterna
       if (this.oscuro > 0) this.drawOscuro(c, ox, oy, lx, ly);
+      // a oscuras, los ojos de la Kira brillan de vez en cuando
+      if (this.st === 'juego' && !this.textOn && !this.kiraVista && this.t % 6 < 0.9 && Math.hypot(this.kiraPos.x - this.luz.x, this.kiraPos.y - this.luz.y) > RADIO) {
+        const x = Math.round(ox + this.kiraPos.x) - 4, y = Math.round(oy + this.kiraPos.y) - 12; c.fillStyle = '#f83828'; c.fillRect(x, y, 2, 2); c.fillRect(x + 5, y, 2, 2);
+      }
       // risas de los Boos (se ven aunque esté oscuro)
       for (const b of this.boos) if (b.riendo > 0 && b.st === 'libre') {
         c.globalAlpha = Math.min(1, b.riendo); FONT.draw(c, 'jijiji!', Math.round(ox + b.x), Math.round(oy + b.y - 22 - (1.4 - b.riendo) * 8), '#c8a0f8', { align: 'center', outline: '#201030' }); c.globalAlpha = 1;

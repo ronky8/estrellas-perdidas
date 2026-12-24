@@ -97,6 +97,8 @@
       if (!this.queue.length) { this.textOn = false; const n = this.after; this.after = null; n && n(); }
     }
     onUp() { if (this.textOn) this.textTap(); }
+    // La Kira y la Nala miran el podio desde el público
+    gata() { return this.st === 'podio' ? { id: 'mariokart', qui: 'totes', x: (E.AW / 2 + 26) * 2, y: (Math.round(E.AH * 0.45) + 14) * 2, w: 74, h: 44 } : null; }
 
     // ---------- mandos ----------
     pads() {
@@ -325,6 +327,8 @@
       DRAW.rrect(c, px - 24, py, 48, 40, 2, '#d8a800'); c.fillStyle = '#f8d000'; c.fillRect(px - 22, py + 2, 44, 6);
       FONT.draw(c, '1', px, py + 14, '#ffffff', { align: 'center', scale: 2, outline: '#805000' });
       const Y = E.img.mkYoshi; if (Y) c.drawImage(Y, (6 + Math.floor(this.t * 4) % 4) * 48, 0, 48, 48, px - 24, py - 46, 48, 48);
+      const salt = GATAS.trobada('mariokart') ? Math.abs(Math.round(Math.sin(this.t * 7) * 4)) : 0;
+      GATAS.icona(c, 'kira', px + 36, hy + 32 - salt); GATAS.icona(c, 'nala', px + 53, hy + 36 - salt);
       // confeti
       for (let n = 0; n < 24; n++) { const x = (n * 37 + this.t * 20 * (1 + n % 3)) % AW, y = (n * 53 + this.t * 30 * (1 + n % 2)) % hy; c.fillStyle = ['#f8e000', '#e02820', '#28a0f8', '#ffffff'][n % 4]; c.fillRect(Math.round(x), Math.round(y), 2, 2); }
     }

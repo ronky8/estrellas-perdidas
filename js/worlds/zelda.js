@@ -156,6 +156,9 @@
       }
     }
 
+    // Los ojos de la Kira brillan en el pasillo oscuro de la derecha
+    gata() { return this.st === 'play' && !this.textOn ? { id: 'zelda', qui: 'kira', x: this.x0 + 206, y: this.top + 76, w: 22, h: 24 } : null; }
+
     onUp(x, y) {
       if (this.textOn) return this.textTap();
       if (this.st !== 'play') return;
@@ -218,6 +221,12 @@
       }
       c.drawImage(im, 0, 112, 240, 48, x0, y0 + 112 + this.bands * 16, 240, 48);
     }
+    drawKira(c, x, y) {
+      if (GATAS.trobada('zelda')) return GATAS.icona(c, 'kira', x - 8, y + 2, false, 2);
+      if (this.t % 4.5 < 0.25) return; // parpadea
+      c.fillStyle = '#f83828'; c.fillRect(x - 3, y - 10, 2, 2); c.fillRect(x + 2, y - 10, 2, 2);
+      c.fillStyle = '#f8d030'; c.fillRect(x - 1, y - 14, 2, 1);
+    }
     linkFrame() {
       const L = this.L;
       if (this.st === 'objeto') return [31, false];
@@ -228,6 +237,7 @@
       const w = W(), h = H(), x0 = this.x0, y0 = this.top, L = this.L;
       c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
       this.drawRoom(c);
+      this.drawKira(c, x0 + 218, y0 + 96);
       // marca de destino
       if (this.marca && this.t - this.marca.t < 0.4 && this.st === 'play') { const k = (this.t - this.marca.t) / 0.4; c.globalAlpha = 1 - k; c.strokeStyle = '#ffffff'; c.strokeRect(Math.round(x0 + this.marca.x - 4 - k * 4), Math.round(y0 + this.marca.y - 2 - k * 2), Math.round(8 + k * 8), Math.round(4 + k * 4)); c.globalAlpha = 1; }
       // cofre y Link ordenados por profundidad

@@ -193,6 +193,17 @@
       }), { type: 'blinds', color: '#283048', dur: 0.6 });
     }
 
+    // Si se toca a la Nala tres veces mientras se elige qué hacer, se ofende
+    gata() {
+      if (!['menu', 'atacs', 'bolsa'].includes(this.st) || this.enemyVis < 1 || !this.enemyAt || !E.img.pkMeowth) return null;
+      const m = E.img.pkMeowth, [ex, ey] = this.enemyAt, g = { id: 'pokemon', qui: 'nala', x: Math.round(ex - m.width / 2), y: ey - m.height + 4, w: m.width, h: m.height };
+      g.toc = () => {
+        this.tocs = (this.tocs || 0) + 1; this.nalaSalt = this.t;
+        if (this.tocs % 3) { AUDIO.sfx('cry'); return; }
+        GATAS.troba(g); this.text(this.tx.tocada || ['La NALA s\'ha ofès! Diu que les pessigolles es demanen abans.', 'Però ha fet un ronc petitet... i es pensa que no l\'has sentida.'], 'menu');
+      };
+      return g;
+    }
     onUp() {
       if (this.st === 'texto') return this.textTap();
       if (this.st === 'intro' && this.t > 2.2) {
@@ -276,7 +287,7 @@
       const m = E.img.pkMeowth;
       if (m && this.enemyAt && this.enemyVis > 0) {
         const [ex, ey] = this.enemyAt, p = this.pose('nala');
-        const x = Math.round(ex - m.width / 2 - (1 - ease) * 220) + p.dx, y = ey - m.height + 4 + p.dy;
+        const x = Math.round(ex - m.width / 2 - (1 - ease) * 220) + p.dx, y = ey - m.height + 4 + p.dy - (this.t - this.nalaSalt < 0.25 ? 4 : 0);
         if (this.enemyVis < 1) { const s = this.enemyVis; c.save(); c.globalAlpha = 0.4 + s * 0.6; c.drawImage(m, Math.round(ex - m.width * s / 2), Math.round(ey - m.height * s), Math.max(1, Math.round(m.width * s)), Math.max(1, Math.round(m.height * s))); c.restore(); }
         else if (p.show) c.drawImage(m, x, y);
       }
